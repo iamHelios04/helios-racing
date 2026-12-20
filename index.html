@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%23ff772d'/%3E%3Cpath stroke='%23111019' stroke-width='4' d='M0 34H64M0 44H64M0 54H64'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#11121e">
+<title>Helios Racing • Mumbai Street GP</title>
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body data-phase="menu">
+<canvas id="view"></canvas><div id="shade"></div><div id="rush"></div>
+<header>
+  <div class="series"><b class="stripes"></b> GRAND PRIX <i></i> <span id="headerTrack">MUMBAI STREET GP</span></div>
+  <div class="tools">
+    <span id="connection"><i></i><span id="device">KEYBOARD</span></span>
+    <button id="mute" title="Mute (M)" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5zM15 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+    <input aria-label="Master volume" id="volume" type="range" min="0" max="100" value="60">
+    <button id="full" title="Fullscreen (F)" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+  </div>
+</header>
+<main id="menu">
+  <section id="radioPlayer" aria-label="Menu soundtrack">
+    <button id="musicToggle" aria-label="Play menu music">▶</button>
+    <span id="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <div><small id="songLabel">HELIOS ORIGINAL</small><strong id="songTitle">Afterglow</strong></div>
+    <button id="removeSong" hidden title="Remove local track" aria-label="Remove local track">×</button>
+    <button id="addSong" title="Choose a song from this device">＋ Add song</button>
+    <input id="songFile" type="file" accept="audio/*,.m4a,.mp3,.wav" hidden>
+  </section>
+  <section id="hero">
+    <div class="tag"><s></s> STREET SERIES　 /　 मुंबई</div>
+    <h1><svg role="img" aria-label="Helios Racing" viewBox="0 0 620 148">
+      <defs>
+        <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+          <stop stop-color="#ffe785"/><stop offset=".52" stop-color="#ff8d31"/><stop offset="1" stop-color="#ff4120"/>
+        </linearGradient>
+        <clipPath id="rays"><path d="M370 0H499V52H370ZM370 56H499V69H370ZM370 75H499V86H370ZM370 94H499V105H370Z"/></clipPath>
+      </defs>
+      <g transform="translate(28 2) skewX(-14)">
+        <path d="M0 0H34V36H75V0H109V100H75V63H34V100H0ZM120 0H217V24H152V38H209V61H152V76H218V100H120ZM229 0H263V74H320V100H229ZM330 0H364V100H330Z"/>
+        <circle cx="433" cy="50" r="51" fill="url(#sun)" clip-path="url(#rays)"/>
+        <path d="M500 0H590V24H521V38H574L591 54V83L574 100H486V76H558V62H506L488 46V14Z"/>
+      </g>
+      <path fill="#ff6632" d="M2 125H287L282 138H0ZM298 125H320L315 138H293ZM331 125H346L341 138H326Z"/>
+      <text x="364" y="144" fill="white" textLength="232" lengthAdjust="spacingAndGlyphs" font-family="Arial" font-weight="900" font-style="italic" font-size="33" letter-spacing="9">RACING</text>
+    </svg></h1>
+    <div class="track"><span id="venueTitle">MUMBAI STREET GP</span> <span class="country" id="country">INDIA</span></div>
+    <div class="specs" id="specs">3.54 KM <em></em> 3 LAPS <em></em> 5 DRIVERS</div>
+    <button id="start"><span id="startLabel">SOLO RACE</span> <svg viewBox="0 0 36 20"><path d="M1 10H33M24 1l9 9-9 9"/></svg></button>
+    <button id="lan">LAN RACE <span>2 – 8 DRIVERS　↗</span></button>
+    <button id="custom">RACE SETUP <span>EVENT　/　GARAGE　↗</span></button>
+    <div class="demoRow"><button id="demo"><kbd>T</kbd> WATCH AI</button><div id="record"></div></div>
+  </section>
+  <aside id="pair">
+    <button id="zoomQR"><img id="qr" alt="Enlarge controller QR"></button>
+    <div><div id="modeTabs"><button data-mode="keyboard">Keys</button><button data-mode="phone">Phone</button><button data-mode="comote">CoMote</button></div><b id="pairTitle">PHONE CONTROLLER</b><p id="pairTip">Scan to steer with your phone</p><a id="address" role="button" tabindex="0"></a></div>
+  </aside>
+  <footer><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Drive</span><span><kbd>SPACE</kbd> DRS</span><span><kbd>C</kbd> Camera</span><span><kbd>P</kbd> Pause</span><span><kbd>1–3</kbd><b id="qualityName">Balanced</b></span></footer>
+</main>
+<div id="hud">
+  <div class="score panel"><div><small>POS</small><strong id="pos"></strong> / <span id="fieldSize">5</span></div><div><small>LAP</small><strong id="lap"></strong> / <span id="total">3</span></div>
+    <div id="gap"></div></div>
+  <div id="timing" class="panel"><b id="timer"></b><div id="best"></div><div id="splits"><span>S1</span><span>S2</span><span>S3</span></div>
+    <div id="raceNotices"><div id="broadcast"></div><button id="pilot" hidden></button></div>
+  </div>
+  <div id="lights"><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="message"></div>
+  <div id="guide"></div>
+  <canvas id="map" width="384" height="390"></canvas>
+  <div id="cluster" class="panel">
+    <div id="tach"><span id="rpmValue"></span><span id="shiftCue"></span></div><div id="rpm"><i></i></div>
+    <div class="readout"><strong id="gear">1</strong><strong id="speed">0</strong> KM/H</div>
+    <div class="info"><b id="drs">DRS</b><span id="wear"></span></div>
+    <div id="power"></div><div id="sensors"></div>
+    <div id="pedals"><i></i><i></i></div>
+  </div>
+  <div id="tower"></div>
+  <div id="marshal"></div><div id="stats"></div>
+  <div id="graphBox"><canvas id="scope" width="350" height="96"></canvas><div id="graphText"></div></div>
+</div>
+<div id="overlay"><div class="sheet"><div class="tag"><s></s> <span id="eventTitle">MUMBAI STREET GP　 /　 GRAND PRIX</span></div>
+  <h2 id="title"></h2><div id="summary"></div><button id="again"></button><button id="home">Main menu　 ESC</button><button id="replayButton">Replay　 V</button>
+</div></div>
+<dialog id="lobby">
+  <div class="lobbyHead"><span class="tag"><s></s> MULTIPLAYER　/　LOCAL NETWORK</span><button id="back">Back</button></div>
+  <h2 id="panelTitle">LAN race</h2>
+  <div class="lobbyBody">
+    <section>
+      <div id="entry">
+        <p id="invitation" hidden></p>
+        <label for="nickname">DRIVER NAME</label>
+        <input type="text" id="nickname" placeholder="Driver" maxlength="12" autocomplete="off">
+        <label>TEAM<select id="team"><option value="-1">Automatic</option><option value="0">Ember • Red</option><option value="1">Ocean • Blue</option></select></label>
+        <details id="hostOptions"><summary>Host settings</summary>
+          <div class="two"><label>Laps<select id="lanLaps"><option>1</option><option>2</option><option>3</option><option>5</option><option>8</option></select></label>
+          <label>Weather<select id="lanWeather"><option>Clear</option><option>Rain</option><option>Changing</option></select></label></div>
+          <label><input id="fill" type="checkbox"> Fill grid with AI</label>
+          <label><input id="squads" type="checkbox"> Team scores</label>
+          <label><input id="stand" type="checkbox"> Standing start</label>
+        </details>
+        <p class="lanHint" id="hostInfo"></p>
+        <button id="host" class="hot">CREATE ROOM　＋</button>
+        <div class="divide">OR JOIN A ROOM</div>
+        <div class="codeInput"><input type="text" id="joinCode" maxlength="5" placeholder="CODE" autocomplete="off" aria-label="Room code"><button id="join">JOIN　→</button></div><button id="watch">WATCH LIVE　 /　 SPECTATOR</button>
+      </div>
+      <div id="grid" hidden>
+        <div class="gridHead"><div><small>ROOM CODE</small><strong id="roomCode"></strong></div><div class="inviteTools"><b id="population"></b><button id="copyRoom">Copy invite link</button></div></div>
+        <p class="lanHint"><span id="roomInfo"></span>　<span id="netStatus"></span></p>
+        <button id="inviteQR">Show room QR</button>
+        <ol id="drivers"></ol><button id="gridStart" class="hot"></button>
+      </div>
+      <p id="lobbyError" role="status"></p>
+      <p class="lanHint">Open this address on each racing computer, then enter the same room code.</p>
+      <b id="lanURL"></b>
+    </section>
+    <section id="choose">
+      <label for="wheelChoice">YOUR CONTROLS</label>
+      <select id="wheelChoice"><option value="keyboard">Keyboard / mouse</option><option value="phone">Phone gyro · Safari</option><option value="comote">CoMote app</option></select>
+      <img id="wheelQR" alt="Your controller QR">
+      <div id="keyArt" hidden>↑<br>← ↓ →</div>
+      <strong id="padState"></strong><p id="how"></p>
+      <div id="testWheel"><i></i></div><div id="pedalTest"></div>
+    </section>
+  </div>
+</dialog>
+<dialog id="inviteSheet"><h2>JOIN THE GRID</h2><img id="inviteImage" alt="Room invitation"><p>Open on a racing computer or spectator display.</p><button id="hideInvite">Close</button></dialog>
+<dialog id="pairLarge"><h2 id="pairHeading"></h2><img id="largeQR" alt="Your phone QR"><p id="pairSteps"></p><button id="closeQR">DONE</button></dialog>
+<dialog id="garage">
+  <div class="lobbyHead"><div class="tag"><s></s> HELIOS　 /　 RACE SETUP</div><button id="exitGarage">Cancel　×</button></div>
+  <nav id="garageTabs"></nav>
+  <div class="garageBody">
+    <div id="circuitPanel">
+      <div id="preview"></div><strong id="venue"></strong><small id="distance"></small>
+      <p class="districts">Marine Drive　 /　 Local Line　 /　 Gully Market</p>
+    </div>
+    <div id="garagePages">
+      <section><div id="raceFields"></div><p id="objective"></p></section>
+      <section hidden><h2>DRIVER</h2><label>Racing name<input id="driver" placeholder="Your name" maxlength="12"></label><label>Number<input type="number" id="number" min="1" max="99"></label><label>Car paint<input type="color" id="paint"></label><label>Helmet<input type="color" id="helmet"></label></section>
+      <section id="assistFields" hidden></section>
+      <section hidden id="log"></section>
+    </div>
+  </div>
+  <button id="apply">APPLY SETUP　→</button>
+</dialog>
+<canvas id="celebrate" hidden></canvas>
+<div id="replayBar" hidden><b>REPLAY</b><button id="holdReplay">Pause</button><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Replay position"><button id="rate">1×</button><button id="angle">Camera　C</button><button id="closeReplay">Exit　Esc</button></div>
+<div id="toast"></div>
+<script type="module" src="/src/main.js"></script>
+</body></html>

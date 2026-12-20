@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Helios Racing • Phone wheel</title>
+<link rel="stylesheet" href="/src/wheel.css"></head><body>
+<div id="rig">
+<header><strong>HELIOS<i> /</i></strong><span id="status">LINKING</span><button id="motion">Enable motion</button><button id="flip">Flip 180°</button><button id="invert">Invert</button><button id="center">Recenter</button><button id="tune" aria-label="Settings">⚙</button></header>
+<main><div id="leftPad" class="pedal"><div class="buttons"><button id="down">− GEAR</button><button id="pit">PIT</button></div><button id="brake">BRAKE</button></div>
+<section>
+<div id="tele">
+  <i id="leds"></i>
+  <div class="gearBox"><b id="gearNow">N</b><small id="shift">GEAR</small></div>
+  <b id="km">0 KM/H</b><span id="rpmNow">0 RPM</span>
+  <small id="charge">AWAITING RACE</small>
+</div>
+<small id="hint">Turn sideways or drag</small><div id="wheel"><svg id="rim" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4">
+  <circle cx="24" cy="24" r="20"/><path d="M5 21h38M21 23l3 18 3-18M8 21l16 9 16-9"/><path stroke="#ff7745" stroke-width="6" d="M19 5q5-2 10 0"/>
+</svg>◀　 STEER　 ▶<i id="needle"></i></div><button id="start">Start / Retry</button><button id="drs">DRS</button></section>
+<div id="rightPad" class="pedal"><div class="buttons"><button id="ers">ERS</button><button id="up">+ GEAR</button></div><button id="gas">GAS</button></div></main>
+<div id="options" hidden><div><b id="cal">100% gain　 /　 2° deadzone</b> <small id="delay"></small>
+<label>Sensitivity<input id="range" type="range" min="55" max="175" value="100" step="5"></label>
+<label>Deadzone<input id="dead" type="range" min="0" max="8" value="2"></label>
+<label>Swap pedals<input type="checkbox" id="swap"></label>
+<div class="buttons"><button id="testBuzz">Test haptic</button><button id="done">Done</button></div>
+</div></div></div>
+<input id="tick" type="checkbox" switch tabindex="-1" aria-hidden="true">
+<script type="module" src="/src/controller.js"></script></body></html>

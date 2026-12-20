@@ -1,0 +1,132 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Helios Racing · CoMote</title><style>/*WHEEL_CSS*/</style></head><body>
+<div id="rig">
+<header><strong>HELIOS<i> /</i></strong><span id="status">OPEN IN COMOTE</span><button id="flip">Flip 180°</button><button id="invert">Invert</button><button id="center">Recenter</button><button id="tune" aria-label="Settings">⚙</button></header>
+<main><div id="leftPad" class="pedal"><div class="buttons"><button id="down">− GEAR</button><button id="pit">PIT</button></div><button id="brake">BRAKE</button></div>
+<section>
+<div id="tele">
+  <i id="leds"></i>
+  <div class="gearBox"><b id="gearNow">N</b><small id="shift">GEAR</small></div>
+  <b id="km">0 KM/H</b><span id="rpmNow">0 RPM</span>
+  <small id="charge">AWAITING RACE</small>
+</div>
+<small id="hint">Hold level and recenter</small><div id="wheel"><svg id="rim" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4">
+  <circle cx="24" cy="24" r="20"/><path d="M5 21h38M21 23l3 18 3-18M8 21l16 9 16-9"/><path stroke="#ff7745" stroke-width="6" d="M19 5q5-2 10 0"/>
+</svg>TILT OR DRAG<i id="needle"></i></div><button id="start">Start / Retry</button><button id="drs">DRS</button></section>
+<div id="rightPad" class="pedal"><div class="buttons"><button id="ers">ERS</button><button id="up">+ GEAR</button></div><button id="gas">GAS</button></div></main>
+<div id="options" hidden><div><b id="cal">100% gain　 /　 2° deadzone</b> <small id="delay"></small>
+<label>Sensitivity<input id="range" type="range" min="55" max="175" value="100" step="5"></label>
+<label>Deadzone<input id="dead" type="range" min="0" max="8" value="2"></label>
+<label>Swap pedals<input type="checkbox" id="swap"></label>
+<div class="buttons"><button id="testBuzz">Test haptic</button><button id="done">Done</button></div>
+</div></div></div>
+<input id="tick" type="checkbox" switch tabindex="-1" aria-hidden="true"><script>
+/*DASHBOARD*/
+const el=id=>document.getElementById(id)
+const pressed=new Map()
+let angle,zero,invert=false,steer=0,centerTimer,gain=1,dead=2
+const showDash=dashboard((g,d)=>{
+ gain=g;dead=d
+ window.sendEvent?.('gain',String(g));window.sendEvent?.('dead',String(d))
+})
+let panel,lastAck=0,lastMotion=-Infinity,drag,linked=false,stream=false
+function sync(){
+ const live=panel?.readyState===1
+ el('status').textContent=live?(linked?'● LINKED':'CHECK MAC QR'):'RECONNECTING'
+ el('hint').textContent=performance.now()-lastMotion<650||stream?'Hold level and recenter':'Drag to steer • check streaming'
+}
+function publish(){
+ if(panel?.readyState!==1||panel.bufferedAmount>2048)return
+ const touch={}
+ for(const id of pressed.values())if(id!=='wheel')touch[id]=true
+ if(drag!=null)touch.steer=drag
+ else if(performance.now()-lastMotion<180)touch.steer=steer
+ panel.send(JSON.stringify({touch}))
+}
+function connectDash(){
+ const key=location.hash.slice(1)||location.pathname.split('/')[2]
+ if(!/^[a-f0-9]{24}$/.test(key)){el('status').textContent='SCAN NEW QR';return}
+ const ws=panel=new WebSocket('ws://'+location.host+'/display/'+key)
+ lastAck=performance.now()
+ ws.onopen=()=>{
+   lastAck=performance.now()
+   el('charge').textContent='AWAITING RACE'
+   sync();publish()
+ }
+ ws.onmessage=e=>{
+   if(ws!==panel)return
+   const data=JSON.parse(e.data)
+   lastAck=performance.now()
+   if(data.linked!=null){
+     linked=data.linked;stream=data.tilt!=null
+     if(drag==null&&performance.now()-lastMotion>=180)needle(data.tilt||0)
+     sync()
+   }else showDash(data)
+ }
+ ws.onclose=e=>{
+   if(ws!==panel)return
+   panel=null;linked=stream=false
+   sync()
+   if(e.code===4001){el('status').textContent='REPLACED';return}
+   setTimeout(connectDash,450)
+ }
+}
+function send(k,on){window.sendEvent?.(k,on?'1':'0')}
+function needle(value){el('needle').style.left=(46.5+value*46.5)+'%'}
+function center(){
+ zero=angle;steer=0;needle(0)
+ send('center',true);clearTimeout(centerTimer);centerTimer=setTimeout(()=>send('center',false),120)
+ publish()
+}
+window.addEventListener('comote',e=>{
+ const g=e.detail?.gravity??e.detail?.accelerometer
+ if(!g||!Number.isFinite(g.x)||!Number.isFinite(g.y)||Math.hypot(g.x,g.y)<.15)return
+ lastMotion=performance.now()
+ angle=Math.atan2(g.y,g.x)*180/Math.PI
+ zero??=angle
+ const turn=(angle-zero+540)%360-180
+ steer+=(Math.min(1,Math.max(0,Math.abs(turn)-dead)*gain/32)*Math.sign(turn)*(invert?-1:1)-steer)*.55
+ if(drag==null)needle(steer)
+})
+el('invert').onclick=()=>{invert=el('invert').classList.toggle('on');send('invert',invert)}
+el('center').onclick=center
+el('flip').onclick=()=>{clear();el('rig').classList.toggle('flipped');center()}
+function slide(e){
+ const r=el('wheel').getBoundingClientRect()
+ const portrait=window.innerHeight>window.innerWidth
+ let t=portrait?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width
+ if(portrait&&el('rig').classList.contains('flipped'))t=1-t
+ drag=Math.max(-1,Math.min(1,t*2-1));needle(drag)
+}
+for(const id of ['gas','brake','drs','start','up','down','pit','ers','wheel']){
+ const button=el(id)
+ button.onpointerdown=e=>{
+   try{button.setPointerCapture(e.pointerId)}catch{}
+   pressed.set(e.pointerId,id);button.classList.add('on')
+   if(id==='wheel')slide(e)
+   else if(panel?.readyState!==1)send(id,true)
+   publish()
+ }
+ if(id==='wheel')button.onpointermove=e=>{if(pressed.get(e.pointerId)===id)slide(e)}
+ button.onpointerup=button.onpointercancel=button.onlostpointercapture=e=>{
+   if(!pressed.delete(e.pointerId)||[...pressed.values()].includes(id))return
+   button.classList.remove('on')
+   if(id==='wheel'){drag=null;needle(steer)}
+   else send(id,false)
+   publish()
+ }
+}
+function clear(){
+ for(const id of new Set(pressed.values())){el(id).classList.remove('on');if(id!=='wheel')send(id,false)}
+ pressed.clear();drag=null;publish()
+}
+window.onblur=clear;document.onvisibilitychange=()=>{if(document.hidden)clear()}
+window.addEventListener('orientationchange',()=>{clear();setTimeout(center,350)})
+connectDash()
+setInterval(()=>{
+ if(document.hidden||!panel)return
+ if(performance.now()-lastAck>2500){
+   const old=panel;panel=null;old.close();linked=stream=false;sync();connectDash()
+ }else publish()
+},1000/60)
+</script></body></html>

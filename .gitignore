@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.apex/
+.DS_Store
+
+Helios-Mumbai-Handoff.zip
+.handoff-*.zip
+build-day/
+*.pem
+*.key
+.env*
+AGENTS.md
+HANDOFF.md
+PROGRESS.md
+game prompt.txt
+scripts/handoff.mjs

@@ -1,0 +1,18 @@
+{
+  "name": "helios-racing",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "build": "node node_modules/vite/bin/vite.js build",
+    "test": "node --test",
+    "standalone": "node standalone.mjs"
+  },
+  "dependencies": {
+    "vite": "7.0.5",
+    "three": "0.184.0",
+    "ws": "8.21.1",
+    "qrcode": "1.5.4"
+  }
+}
