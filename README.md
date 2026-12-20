@@ -1,135 +1,284 @@
-# Helios Racing
+# Helios Racing · Mumbai Street GP
 
-[Play Mumbai Street GP](https://iamhelios04.github.io/helios-racing/) · [Watch an AI race](https://iamhelios04.github.io/helios-racing/#demo)
+**[Play now](https://iamhelios04.github.io/helios-racing/)** · [Watch an AI race](https://iamhelios04.github.io/helios-racing/#demo) · [Download the project](https://github.com/iamHelios04/helios-racing/archive/refs/heads/main.zip)
 
-Race through Mumbai’s markets and along the seafront in a 3D open-wheel racing game. On a desktop browser, press **Enter** to start, drive with **WASD** or the arrow keys, and press **C** for cockpit view. Press **T** to take over from the AI.
+Race an eight-speed open-wheel car through Gully Market, along the Mumbai waterfront and under a passing local train. Chase your ghost, take on the AI or host a race for up to eight drivers on the same Wi-Fi.
 
-The public demo supports solo racing with a keyboard or mouse. Run the local server for phone steering, CoMote, and LAN races with up to eight drivers.
+[![Helios Racing's red number 07 car on the starting grid in front of Helios Chai Point. Open the playable game.](docs/menu.jpg)](https://iamhelios04.github.io/helios-racing/)
 
-![Cockpit view of the Mumbai Street GP](docs/cockpit.jpg)
+[First lap](#your-first-lap) · [Controls](#controls) · [Car setup](#car-and-race-setup) · [Events](#all-14-events) · [Installation](#local-installation) · [Phone](#phone-steering) · [Multiplayer](#lan-multiplayer) · [Troubleshooting](#troubleshooting) · [Development](#development)
 
-All 14 solo events and LAN races run on **Mumbai Street GP**, an original 3.54 km street circuit. The sunset route leaves the market grid, follows the seafront past the cable bridge, goes under a stone gateway and crosses beneath the moving local trains. Watch for Helios Chai Point and Pit Stop Vada Pav at the start. The shops, parked autos and spectators stay behind the barriers.
+## Choose how to play
 
-Driver settings carry over. Mumbai uses separate lap records, ghosts, race history and championship standings so older courses cannot affect results here. All models, textures, sounds, signs, the QR code and the controller run locally. No account, external asset host or internet connection is needed during play.
+| Version | How to launch | Available controls and modes |
+| --- | --- | --- |
+| **Browser** | Open [Play now](https://iamhelios04.github.io/helios-racing/) on a desktop with WebGL 2 | Keyboard or mouse, all 14 solo events, AI demo and replays |
+| **Offline** | Extract the project ZIP and double-click **Helios Racing.html** | Same solo features with no server or internet connection |
+| **Local server** | Follow [local installation](#local-installation) on one computer | All solo features, phone steering, CoMote, LAN races and spectators |
 
-## Start the local server
+The screenshot above shows the local version. **LAN Race** and the **Keys / Phone / CoMote** panel appear only when you run the server. Your phone acts as the wheel while your computer displays the race.
 
-Install Node 22.12 or newer and OpenSSL 3. From the project folder, run the following commands. Keep the terminal open while playing.
+## Your first lap
+
+1. Open the [game](https://iamhelios04.github.io/helios-racing/) and click **Solo Race**. For a single timed lap without traffic, choose **Race Setup → Race → Event → Judges Cup**, then **Apply Setup** and **Judges Cup**.
+2. Hold **W** during the lights. The car holds formation on a rolling start. Take control when the red lights go out. The default gearbox shifts automatically.
+3. Tap **A** and **D** to steer. Follow the arrows on the road. Green means go, amber means lift off the throttle and red means brake with **S**. Slow down before turning and accelerate as you straighten the car.
+4. Press **C** once from Chase for the cockpit. Press **P** to pause a solo race, or **Esc** twice to get back to the menu.
+
+![Chase camera showing the player car, racing line, rivals and instrument panel](docs/race.jpg)
+
+**Prefer to watch first?** Press **T** in the menu for a three-lap AI race. Press **T** again to take the wheel in Chase view and once more to hand it back. Click the game to enable audio. Demo laps never overwrite your records.
+
+## Controls
+
+### Driving
+
+| Action | Keyboard | Mouse or phone |
+| --- | --- | --- |
+| Accelerate | **W** or **↑** | Hold the left mouse button or **GAS** |
+| Brake | **S** or **↓** | Hold the right mouse button or **BRAKE** |
+| Steer | **A / D** or **← / →** | Move left or right of screen centre while holding a mouse button, or tilt the phone or drag its steering strip |
+| Open DRS | Hold **Space** or **Left Shift** with throttle | Hold the middle mouse button or **DRS** |
+| Use ERS boost | Hold **E** with throttle | Hold **ERS** with **GAS** |
+| Shift down / up | Tap **J / K** in manual mode | Tap **− GEAR / + GEAR** |
+| Request or cancel a pit stop | **B** | Tap **PIT** |
+
+### Race, view and sound
+
+| Keys | What they do |
+| --- | --- |
+| **Enter** · **R** | Start, resume or advance from results · restart a solo run |
+| **P** · **Esc** | Pause or resume solo · pause, then return to the menu. In LAN, **Esc** leaves the race |
+| **T** | Watch AI from the menu or switch between AI and human control during a demo |
+| **C** · **X** | Cycle cameras · hold for rear view |
+| **G** · **H** | Toggle the racing line · toggle telemetry graphs |
+| **V** | Enter or exit solo replay |
+| **M** · **F** | Toggle sound · toggle fullscreen |
+| **1 / 2 / 3** | Low / Balanced / High graphics |
+| **← / →** while spectating | Follow the previous or next driver |
+
+### Read the cockpit
+
+![Cockpit view with the steering wheel, shift lights, gear, speed and the track ahead](docs/cockpit.jpg)
+
+- **Top left** shows your position, lap and gap. **Top right** shows timing and sectors. Purple beats the local record, green beats your best in this race and yellow is slower.
+- **Bottom left** shows the circuit map. **Bottom right** shows speed, gear, RPM, ERS charge, tyre wear and temperatures. In manual mode, tap **K** when **SHIFT ↑** appears at 13,900 RPM. Tap **J** as you slow down.
+- **DRS** opens the rear wing on the dry main straight. Hold it when the indicator is ready and keep accelerating. Braking closes the wing. **ERS** uses battery charge for acceleration. Brake to recover energy.
+- **Pit service** starts on the right just past the line if you requested a stop. The game limits speed to 80 km/h and handles entry, tyres, fuel, repairs and rejoining. Request the stop before crossing the line.
+
+## Car and race setup
+
+Open **Race Setup** on the main menu. Choose your options across the tabs, then press **Apply Setup** to save them in this browser. **Cancel** discards the edits.
+
+| Race | Assists |
+| --- | --- |
+| ![Race setup with the Mumbai circuit map, Judges Cup, clear weather and sunset](docs/setup.jpg) | ![Assists showing manual gears, steering sensitivity, traction control and ABS](docs/assists.jpg) |
+| Choose the event, distance, weather, light, starting tyres and start type. Some events lock settings. | Switch between automatic and manual gears. Tune steering, traction control, ABS, damage, voice, music and speed effects. |
+
+### Customise your car
+
+![Driver tab with the blue number 27 car, racing name, paint and helmet colours](docs/driver.jpg)
+
+1. Choose **Driver** and enter a racing name of up to 12 characters.
+2. Pick a number from **1–99**. Select **Car paint** and **Helmet** to open the colour pickers. Check the live preview before saving.
+3. Under **Assists**, start with **Automatic**, steering **1**, traction control and ABS **On**. Try **0.85** if the car turns too sharply or **1.15** if you need quicker steering. Choose **Manual** for full control of all eight gears.
+4. After a race, open **Records** for badges, recent results and championship standings. Records live in the current browser profile. The public site, local server and offline file can each have different saves.
+
+### Tyres and weather
+
+| Wet start in Chase view | Night lap from the cockpit |
+| --- | --- |
+| ![Rain Master with wet tyres and the DRS off warning](docs/rain.jpg) | ![Driver passing under the gateway in rain as the wheel shows the seventh gear shift cue](docs/night.jpg) |
+
+In **Race Setup → Race**, set **Weather** to Clear, Rain or Changing. Set **Light** to Circuit, Day, Sunset, Night or Transition. For the conditions above, choose **Rain Master** and **Night**.
+
+| Choose | When to use it |
+| --- | --- |
+| **Auto** | Start on Medium in clear or changing conditions and Wet in rain |
+| **Soft** | A short dry run with extra grip and faster wear |
+| **Medium** | A balanced dry race |
+| **Hard** | Longer dry runs where wear matters |
+| **Intermediate** | A damp circuit as conditions change |
+| **Wet** | Heavy rain, including Rain Master |
+
+Following a rival closely gives you a slipstream on straights and less grip in corners. Leave space before braking. Every third sustained track departure adds three seconds. With damage enabled, worn tyres can puncture and severe damage can end your race.
+
+## All 14 events
+
+All events use the same **3.54 km Mumbai Street GP** circuit. For a fast local competition, run **Judges Cup** with the same weather for each driver. A top-five finisher can click **YOU** on the results screen and enter three initials.
+
+| Event | Objective |
+| --- | --- |
+| Quick | Race the field for 1, 2, 3, 5 or 8 laps |
+| Grand Prix | Complete practice and qualifying, then race from your earned grid position |
+| Time Trial | Beat your best lap against a non-colliding cyan ghost |
+| Qualifying | Beat four target times in a single lap to take pole |
+| Elimination | Avoid last place when a driver drops out every 35 seconds |
+| Speed Challenge | Set the highest peak speed in one lap |
+| Overtake Challenge | Make as many passes as possible in 90 seconds |
+| Survival | Finish without contact or leaving the track |
+| Championship | Collect points over eight rounds |
+| Team Battle | Race four against four and score by finishing order |
+| AI Showcase | Watch the race and take over with **T** |
+| Practice | Learn the route alone with unlimited laps |
+| Rain Master | Race in heavy rain with DRS disabled |
+| Judges Cup | Set a one-lap time for the local leaderboard |
+
+![An aerial view of the cars passing the shops and spectators at Gully Market](docs/market.jpg)
+
+### Cameras, replay and telemetry
+
+Press **C** to cycle through Chase, Cockpit, Halo, Nose, Helmet, Trackside, Helicopter, Director, Free and Rear. Director changes shots automatically. In Free, drag to orbit the car and scroll to zoom.
+
+| Live telemetry · **H** | Solo replay · **V** |
+| --- | --- |
+| ![A car approaching the gateway with the telemetry graph visible above the minimap](docs/graphs.jpg) | ![Trackside replay with a timeline, playback speed and camera controls](docs/replay.jpg) |
+| The graph tracks speed in green, acceleration and braking in orange, and cornering forces in purple. Compare two approaches to the same corner. | Review the last 20 seconds. Drag the timeline, use **Space** to pause or play, and click the speed control for 1×, ½× or ¼×. Press **V** or **Esc** to return. |
+
+## Local installation
+
+Use this version for phone controls or multiplayer. Only the host needs the project files. Other racers open the host’s address in a browser.
+
+### 1. Get the game
+
+Install [Node.js](https://nodejs.org/) 22.12 or newer with npm and [OpenSSL](https://www.openssl.org/) 3. Check that each command is available in your terminal.
+
+```sh
+node --version
+npm --version
+openssl version
+```
+
+[Download the ZIP](https://github.com/iamHelios04/helios-racing/archive/refs/heads/main.zip), extract it and open a terminal in the folder containing `package.json`. If you have Git, you can clone the project instead.
+
+```sh
+git clone https://github.com/iamHelios04/helios-racing.git
+cd helios-racing
+```
+
+### 2. Start the host
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Wait for **Verified game page** in Terminal. Open **https://localhost:5173** in Safari, or **https://127.0.0.1:5173** if localhost fails. Use the laptop URL printed by Terminal if you changed the port. Keep Terminal open and use Control-C to stop the game server.
+The first command installs the locked dependencies. The second builds the game and creates a local certificate under `.apex/`. Wait for **Verified game page** and keep this terminal open. On later visits, run `npm run dev` or double-click **Play Helios Racing.command** on a Mac.
 
-On a Mac with dependencies installed, double-click **Play Helios Racing.command** to start the server and open Safari. The launcher and dev command use Vite to bundle both pages, then serve only the built files over HTTPS. Restart the command after editing source files.
-
-**Emergency demo** — Open **Helios Racing.html** in Safari directly for the keyboard and mouse game. This file contains the entire game and needs no server. Phone pairing requires the server. Safari may store file-based records separately from HTTPS records.
-
-## Home music
-
-Press **▶** in the upper right to hear **Afterglow**, an original synth loop. To use your own copy of **Lose My Mind** from *F1 The Movie*, click **＋ Add song** or drop a playable audio file on the menu. MP3 and unprotected AAC/M4A are good choices. A streaming link or subscription download will not work. Press **▶** if Safari asks for a click. Music pauses when the race starts or the tab is hidden. The volume slider and **M** control the entire mix.
-
-Safari keeps one song in local browser storage when available. Return to the same address and browser profile to use it again. Private windows and the emergency HTML file may only keep the track for the current session. **×** clears the saved song and restores Afterglow. Audio stays on the device that selected it.
-
-## Watch an AI test race
-
-Choose **Watch AI** or press **T** at the main menu. The [direct demo link](https://localhost:5173/?watch=1#demo) starts a three-lap race automatically. Click the track once to enable sound in Safari. Press **T** during the demo to take over or give control back to the AI, **C** to cycle cameras, **P** to pause, or **R** to restart the demo. Press **Esc** twice during the race to return to the main menu. Demo laps never change your saved times, ghost or leaderboard.
-
-## Hackathon demo
-
-1. Press **2** for Balanced or **3** for High. Open **Race Setup**, choose **Sunset** or **Night** and set the weather. **Driver** lets you preview car colour, racing number and helmet. **Assists** includes manual gears, ABS, traction control, steering gain, local speech and menu music. Press **Apply Setup**.
-2. Press **T** to show the AI race with automatic camera cuts. Use **C** for camera, **X** for rear view, **H** for live speed and G-force graphs. Press **T** again to take over. **V** opens a replay of the last 20 seconds of solo driving. Scrub, change speed, press **C** to change cameras and press **Esc** to return. Free camera orbits by dragging and zooms with the scroll wheel.
-3. Choose **Judges Cup** for one timed lap per person. Enter initials on the results screen. The best five times are saved on this Mac per event, circuit, weather, distance and start type. **Records** shows driver badges, recent races and championship standings.
-4. Choose **LAN Race** to host or spectate. One host can race alone against seven AI drivers by selecting **Host settings → Fill grid with AI**.
-
-### Driving strategy
-
-Hold **E** for ERS and brake to recover charge. Follow a rival closely for slipstream and allow extra braking space in dirty air. **Space** opens DRS on the main straight in dry conditions. **B** requests or cancels a pit stop. The car automatically enters on the right just after the start line, limits speed to 80 km/h, takes tyres and fuel, repairs damage and rejoins. Select your starting compound in setup. The crew picks a replacement based on weather. Each third sustained track departure adds three seconds. Damage mode adds wear-related punctures, reduced engine power, a safety car speed limit after serious contact and retirement at full damage. These are simplified driving models.
-
-**Grand Prix** runs one practice lap, one qualifying lap against time targets and a race. Advance using the results button. **Championship** awards points over eight rounds on Mumbai Street GP. **Team Battle** uses two four-car teams. **Elimination** retires the last driver every 35 seconds. **Survival** ends on a collision or leaving the track. **Overtake Challenge** counts passes in 90 seconds. **Speed Challenge** uses peak speed. **Time Trial** runs one clear lap. **Practice** runs continuously. **Rain Master** forces rain. **AI Showcase** runs the demonstration. Solo demos never save times.
-
-## LAN racing for 2–8 people
-
-1. Run **one** server on the host Mac. Everyone uses the same Wi-Fi. Each racer opens the LAN address printed by Terminal on their own computer. Keep the host Terminal running.
-2. Choose **LAN Race** and a driver name. The first driver selects **Create Room** and shares the five-character room code. Other drivers type it under **Join**. Alternatively, use **Copy invite link** so guests open the lobby with the code filled in. A room holds eight people including the host.
-3. Each driver chooses **Keyboard / mouse**, **Phone gyro** or **CoMote**. A phone is optional. Scan only the personal QR on your racing screen. Use the steering dot and pedal labels to check inputs. The keyboard remains available.
-4. Guests press **I am ready**. The host clicks **Start Race**. The host can choose weather, laps, team scoring, standing starts and AI fill before creating the room. Use **Show room QR** to share an invitation. Each wheel QR is separate. Enter the room code and select **Watch live** on an additional computer for the spectator view. The director changes drivers automatically until you press Left or Right to choose one. Guest rematch votes are advisory. The host returns to the lobby for the next round. Points persist within the room. The server runs physics and timing. LAN races keep running if a player switches tabs. Press Esc to leave. The most recently connected active driver takes over if the host leaves.
-
-The grid and race HUD show the current transport and round-trip delay. **WSS** is the usual connection. **HTTPS** appears during automatic fallback. If Wi-Fi drops, leave the tab open. A reload in the same tab can restore the driver while the server still has the slot. After about 30 seconds offline a driver can be retired. The host Mac must stay awake and the server must stay open. Restarting the server clears all rooms.
-5. Reload the same racing tab to rejoin after a connection loss. The server releases stale input after 400 ms. After 30 seconds without updates a driver retires. The race ends when everyone finishes, 60 seconds after the winner, or after ten minutes. The host can return everyone to the lobby for another race.
-
-## Phone dashboard
-
-Gear, numeric RPM, shift lights, speed, tyre wear and ERS update during racing over WebSocket. The orange indicator shows phone input and the wheel icon follows the car. The display resets after 1.5 seconds without telemetry. From Chase, press **C** once to see the live wheel in the cockpit. The controls include ERS, PIT and manual gear buttons. The settings gear opens steering sensitivity, deadzone, pedal swap and haptic test. The Safari controller displays estimated round-trip delay when data is available. Wake lock, haptic feedback and offline English speech require OS support. CoMote telemetry uses a second local WebSocket from its WebView. Scan a fresh QR after upgrading. The WebView address now carries the driver key in its path so apps that strip fragments can connect.
-
-## Native CoMote app
-
-Choose **CoMote** on the Helios Racing menu or in the LAN lobby. Click the QR to enlarge it and use the scanner **inside CoMote v3**. Give the app local network access. Start streaming. Open the WebView and turn the phone sideways even if the CoMote app stays in portrait mode. Both phone layouts rotate inside a locked viewport. If the labels are upside down, tap **Flip 180°**. Hold the phone like a steering wheel, level with the screen facing you, and press **Recenter**. Brake is on the left, gas is on the right. **Invert** reverses steering direction without moving the pedals. The first gravity sample sets the centre. Open CoMote’s WebView for GAS, BRAKE, DRS, Invert and Recenter. With the WebView closed, native A/B buttons control gas and brake. The game also accepts laptop pedals during phone steering.
-
-The app QR encodes a CoMote settings link. The Safari phone QR encodes a different, HTTPS address. Old QR codes and generic controller bookmarks do not select a driver. Use the current QR for your own game tab. The green linked status on the racing computer confirms incoming data. The iPhone wheel sends pedals and touch steering directly through its dashboard connection. Look for **LINKED** on the wheel and **COMOTE LINKED** on the Mac. Turn the phone and hold GAS to check the percentage and pedal indicator on the Mac menu. Slide a finger along **TILT OR DRAG** to steer without the sensor. Release the strip to return to tilt. If the phone says **CHECK MAC QR**, select CoMote in the current game tab and rescan its QR. **REPLACED** means a newer wheel took over.
-
-For native compatibility only, CoMote uses a separate **unencrypted** HTTP and WS listener on port 5174 by default. It serves the pedal page and receives controller data. The game and Safari controller stay on HTTPS/WSS port 5173. Use a private trusted LAN, allow both ports and keep personal pairing codes private. Set COMOTE_PORT to change the native port and restart the server. If local peer traffic is blocked, switch to a private hotspot or use keyboard control.
-
-## Pair an iPhone using Safari
-
-1. Put both devices on the same trusted Wi-Fi. Allow Node to receive incoming connections if macOS asks.
-2. Choose **Phone** or **Phone gyro** on your racing screen. Scan the new QR with Camera and open it in Safari.
-3. The server generates its own certificate with OpenSSL. A trust warning is expected. Verify that the host matches your own Mac's address before continuing through the details for this site. The game never asks for a password or an account.
-4. Hold the phone sideways, tap **Flip 180°** if the labels are upside down, tap **Enable motion** and allow the request. Hold the phone like a wheel with its screen angled toward you. Hold it level and tap **Recenter**. Check the orange pointer by turning gently. Tap **Invert** if needed.
-5. Check for **PHONE LINKED** on the Mac. Click **Start race** on the Mac for the first race so Safari can enable audio. Hold **GAS** through the lights. Move the phone a few degrees for small corrections. Tap **BRAKE** before tight corners. Hold **DRS** with gas when the indicator turns green.
-6. Between drivers, tap **Start / Retry** on the phone from the results screen or press **R** on the Mac. A top-five finisher can click the highlighted YOU field to enter three initials. Press Enter to leave that field.
-
-The newest controller on a driver’s channel takes over that channel only. Use a private network for the demo because other people on the LAN can also open the controller. The game releases stale controls after 350 ms for Phone Gyro and 650 ms for CoMote. The longer CoMote timeout covers short Wi-Fi interruptions, so the last input may persist for up to 0.65 seconds during a silent dropout. The race keeps running. After a second the HUD shows **CONTROLLER OFFLINE · WASD**. Use the keyboard immediately or keep driving with the phone when its signal returns. Press **P** to pause a solo race yourself.
-
-## Laptop controls
-
-| Key or input | Action |
+| Device | What to open |
 | --- | --- |
-| Enter | Start, resume or race again |
-| W / ↑ and S / ↓ | Gas and brake |
-| A / ← and D / → | Steer. Tap briefly on straights |
-| Mouse | Hold left for gas or right for brake. Steer by moving left or right of screen centre |
-| Space / left Shift / middle mouse | Hold DRS on the start straight |
-| C / X / G | Cycle ten camera modes / hold rear view / toggle racing line |
-| V / H | Solo replay / telemetry graphs |
-| E / B | ERS boost / request or cancel pit service |
-| J / K | Downshift / upshift in manual mode |
-| T | Watch AI or toggle takeover during a demo |
-| P / Esc | Pause or resume / pause then return to menu |
-| R | Restart immediately |
-| M / F | Toggle sound / fullscreen. The menu slider controls volume |
-| 1 / 2 / 3 | Low / balanced / high graphics |
+| Host computer | [https://localhost:5173](https://localhost:5173/) or [https://127.0.0.1:5173](https://127.0.0.1:5173/) |
+| Another computer on the same Wi-Fi | The exact **LAN** URL printed in the host terminal. Localhost on another device points to that device. |
+| Phone used as a wheel | The fresh controller QR from your own racing screen. Use the correct scanner below. |
 
-## Driving and scoring
+### 3. Check the network
 
-The first 3.5 seconds are a rolling start. The car holds formation until the fifth red light goes out. Follow the arrows through the corner. Green is clear, amber means lift and red means brake. Tight steering at speed scrubs the tyres. Grass and gravel slow the car, and contact costs speed. DRS opens the rear wing on the main straight, from 135 metres before the line until 226 metres after it. Brake to close it.
+- Put the computers and phones on one trusted private network. If macOS asks, allow Node to receive incoming connections on that network. Keep the host awake.
+- The game and browser controller use **HTTPS/WSS on 5173**. CoMote uses **unencrypted HTTP/WS on 5174** for native compatibility. Keep the ports on your LAN and personal wheel codes off shared screens.
+- A locally generated certificate can trigger a browser warning. Check the address against the host terminal and only proceed if you trust that host. Keep the certificate’s private key on the host. The game never asks for a password.
+- Press **Ctrl+C** in the host terminal to stop the server after racing. Restarting ends active rooms. Restart after editing source files so the server rebuilds the game.
 
-Purple sectors beat the local record, green beats your best in this race, yellow is slower. The cyan ghost replays the best recorded lap and cannot collide with you. The gap is an estimate based on distance and speed. Cars still racing when you finish show metres remaining. The top five total times, best lap trace and sector records stay in this browser's local storage.
+## Phone steering
+
+Choose **one** of the following methods. Both give you a steering wheel, pedals and live dashboard. Each driver pairs to their own racing tab. The newest controller replaces the previous one for that driver.
+
+### iPhone with Safari
+
+![Phone controller in landscape with live fifth gear telemetry, brake on the left, steering in the middle and gas on the right](docs/phone.jpg)
+
+1. On your computer, choose **Phone** in the menu or **Phone gyro · Safari** in the LAN lobby. Enlarge the QR if needed.
+2. Scan with the iPhone **Camera** and open the page in **Safari**. Hold the phone sideways with the display facing you. If it stays portrait-locked and appears upside down, tap **Flip 180°**.
+3. Tap **Enable motion**, allow access, hold the phone level and tap **Recenter**. Turn gently left and right. **Invert** reverses steering without swapping the pedals.
+4. Look for **PHONE LINKED** on the computer. Hold **GAS** and turn the phone. Check that the pedal label and steering percentage respond together before starting.
+5. Start the first race on your computer to enable audio. You can use **Start / Retry** on the phone for the next run. If motion is unavailable, drag **STEER** with one thumb while holding **GAS** with the other.
+
+### CoMote v3
+
+![CoMote WebView with gear buttons, pit request, ERS, DRS and the touch steering strip](docs/comote.jpg)
+
+1. Choose **CoMote** on the racing computer. Scan its QR with the scanner **inside CoMote v3**. The Safari and CoMote codes are different.
+2. Allow local network access, start streaming and open the **WebView**. Turn the phone sideways and tap **Recenter** while holding it level.
+3. Confirm **LINKED** on the wheel and **COMOTE LINKED** on the computer. Hold **GAS**, steer both ways, release the gas and test **BRAKE**.
+4. Drag **TILT OR DRAG** to override tilt steering. Release the strip to return to tilt. With the WebView closed, the native A and B buttons control gas and brake.
+
+### Tune the wheel
+
+![Controller settings for sensitivity, deadzone, pedal swap and haptic testing](docs/wheel-settings.jpg)
+
+Tap the **gear icon**. Start at **100% sensitivity** and a **2° deadzone**. Increase the deadzone if the car wanders when held level. Lower sensitivity if small tilts turn too sharply. **Swap pedals** changes sides. Vibration and wake lock depend on device support.
+
+The orange pointer shows phone input. The wheel icon follows the car. The dashboard shows speed, gear, RPM, shift lights, battery and tyre wear. It clears after 1.5 seconds without telemetry. The phone screenshots show the browser layouts connected to a local test race.
+
+> **If the link drops**, the race keeps running. Switch to WASD or press **P** to pause solo. During silent Wi-Fi gaps, the last input may persist for up to 350 ms with Phone Gyro or 650 ms with CoMote. The **CONTROLLER OFFLINE · WASD** message clears when input returns.
+
+## LAN multiplayer
+
+![LAN lobby showing driver name, team, host settings, room creation, join and spectator controls](docs/lan.jpg)
+
+*The address in this screenshot belongs to a local test. Share the LAN address printed by your own server.*
+
+1. **Host** — Open **LAN Race**, enter a driver name and select a team. Expand **Host settings** to choose laps, weather, standing start and team scoring. Check **Fill grid with AI** to race with computer drivers or test a room alone.
+2. **Invite** — Click **Create Room** and share the five-character code, **Copy invite link** or **Show room QR**. The room invitation is separate from each driver’s private controller QR.
+3. **Drivers** — Open the host’s LAN address on each computer, choose **LAN Race**, enter the code and press **Join**. Pick **Keyboard / mouse**, **Phone gyro** or **CoMote**. Check the steering dot and pedal labels, then click **I am ready**.
+4. **Start** — The host presses **Start Race** once everyone is connected and ready. Up to eight drivers can race, including the host. Physics and timing run on the host. Switching tabs does not pause a LAN race.
+5. **Spectators** — Enter the same code on another computer and choose **Watch live**. The director follows drivers automatically. Press **← / →** to follow a specific car.
+6. **Next round** — Guests can vote for a rematch. The host returns everyone to the lobby, keeping the room points. If the host driver leaves, another active driver takes over. Keep the original server running.
+
+The race ends when all drivers finish or retire, 60 seconds after the winner, or at the time limit, whichever comes first. The limit is ten minutes or 170 seconds per lap, whichever is longer. If the connection drops, leave the tab open for automatic recovery. Reload that same tab if needed. The server releases stale input after 400 ms and can retire a driver after 30 seconds offline.
+
+## Music and sound
+
+Click **▶** on the menu to play *Afterglow*, the built-in synth track. Click **＋ Add song** or drop a playable MP3 or unprotected AAC/M4A onto the menu to use your own music. Streaming links do not work. The track stays on that device. Click **×** to restore *Afterglow*.
+
+Music pauses when racing or when the tab is hidden. The menu volume slider and **M** control the whole mix. In **Race Setup → Assists**, enable **Local radio voice** for spoken messages when supported.
 
 ## Troubleshooting
 
-- **Safari cannot connect to localhost.** Start **Play Helios Racing.command** from Finder on the Mac. Opening a URL alone cannot start the server. If the launch fails, Terminal shows the error and saves a copy to `.apex/launch.log`. If you see `listen EPERM` in a restricted editor, use macOS Terminal or Finder. On a second device, use the LAN URL printed at launch.
+| Symptom | What to check |
+| --- | --- |
+| No phone buttons or LAN Race | Open the server address from [local installation](#local-installation). GitHub Pages and the offline file have solo controls only. |
+| Cannot connect to localhost | Start the launcher or run `npm run dev`. Wait for the verification message. Try IPv4 loopback on the host. Check `.apex/launch.log` if the Mac launcher failed. |
+| Port is busy | On macOS or Linux, try `PORT=5180 COMOTE_PORT=5181 npm run dev`. Use the new addresses printed in the terminal. |
+| QR will not load | Check that both devices use the same network. Guest Wi-Fi can block local devices. Try a private hotspot. Restart the server after changing networks and scan a new code. |
+| Wrong network address | Set `HELIOS_HOST` to the host’s current LAN IPv4 address before launching. Check VPN routing if the server picked a different interface. |
+| Local certificate warning | Verify the host, clock, port and Wi-Fi address. Reopen the current address directly in Safari. If you cannot verify the host, play the solo version. |
+| **CHECK MAC QR** or **REPLACED** | Close old controller tabs, choose the correct mode and scan a fresh wheel QR from your own game tab. Reopen WebView for CoMote. |
+| **Drag to steer · check streaming** | Touch steering is available. Start the native CoMote stream for tilt, then recenter. In Safari, tap **Enable motion** and allow the request. |
+| **HTTPS** instead of **WSS** | The game has fallen back to HTTP requests over TLS. Leave the tab open while it retries WebSocket. |
+| Blank scene or low frame rate | Check WebGL 2 support. Open the game URL or **Helios Racing.html**. The source **index.html** needs the build step. Try **1**, close GPU-heavy tabs or reduce the window size. |
+| No sound | Click inside the game on the computer, raise the menu volume and press **M**. Starting from the phone alone may leave browser audio suspended. |
 
-- **The QR page does not load.** Use the Mac's LAN address on the phone. Check both devices are on the same network. Guest networks may isolate devices. Try a private hotspot, disconnect a VPN if it intercepts local traffic, and restart the server after switching networks. To select a specific local IPv4 address, use e.g. `HELIOS_HOST=192.168.1.25 npm run dev` with the actual Mac address.
-- **Safari shows a certificate warning.** Check the Mac and phone clocks, the LAN address and the port. Open the controller directly in Safari. The certificate is renewed automatically on a changed IP or near expiry. For an existing locally trusted mkcert setup, put the leaf certificate and matching private key at `.apex/cert.pem` and `.apex/key.pem` with localhost, 127.0.0.1 and the Mac's LAN IP included. Keep all private keys on the Mac. If you cannot trust the local site at the venue, use Helios Racing.html and the laptop controls.
-- **RECONNECTING or HTTPS appears.** Normal steering uses same-origin WSS at roughly 60 Hz. The controller retries and can fall back to same-origin HTTPS at up to 30 Hz. HTTPS on the phone indicates that fallback is active. If the controller says REPLACED, close any other controller tabs and reload the intended one.
-- **No steering or sensor permission.** Tap Enable motion directly on the iPhone. If the sensor is unavailable, drag the centre STEER pad with one finger while holding gas with another. Recenter after changing orientation. Haptic feedback is best effort and may be silent on iOS. Keep the phone screen awake during the race.
-- **No sound.** Click the game on the laptop, check the menu volume slider and press M. Starting solely from the phone may leave audio suspended until Safari receives a local gesture.
-- **Low FPS.** Start at balanced quality on Intel Iris. Press 1 for a smaller render buffer. High mode adds bloom, antialiasing and higher resolution. The game remembers the preset you select. It adapts resolution during the race and can temporarily drop a level below 40 FPS. Low uses shorter scenery distances and omits 3D balcony trim. Close other GPU-heavy tabs and reduce the Safari window size if needed. The menu intentionally renders at about 30 FPS. The racing target is 60 FPS.
-- **Port busy or server blocked.** Use `PORT=5180 npm run dev` if another app owns 5173. Run the server from the Mac's own Terminal if an editor sandbox blocks local listening.
-- **A blank 3D view.** Use Safari with WebGL 2 available, reload, and check that the Mac has free graphics memory. Opening index.html directly skips Vite. Use Helios Racing.html for the single-file build.
+## Development
 
-## Development checks
+The client uses Three.js and Vite. A Node.js server hosts the built pages, relays wheel input and runs multiplayer races. Solo physics advances at 120 Hz. Models, sounds and scenery run locally after setup.
 
-- To refresh the GitHub Pages demo, run `node scripts/build-solo.mjs` and copy `build-day/helios-racing/dist/index.html` to `docs/index.html`. Publish the `docs` directory from the `main` branch.
+| Area | Start here |
+| --- | --- |
+| Driving, gears, tyres and pit service | [Car](src/car.js) · [Strategy](src/strategy.js) |
+| Circuit, buildings and waterfront | [Route](src/circuits.js) · [Track](src/track.js) · [Mumbai](src/mumbai.js) · [Waterfront](src/waterfront.js) |
+| Events, AI and scores | [Race](src/race.js) · [Season](src/season.js) · [Garage](src/garage.js) |
+| Rendering and replay | [View](src/view.js) · [Cameras](src/director.js) · [Instrumentation](src/ui.js) |
+| Input and phone steering | [Controls](src/input.js) · [Phone](src/controller.js) · [CoMote](comote.mjs) · [Dashboard](src/pad.js) |
+| Hosting and multiplayer | [Server](server.mjs) · [Relay](relay.mjs) · [Rooms](rooms.mjs) · [LAN client](src/lan.js) |
 
-- `node scripts/grid-check.mjs` runs an eight-driver, eight-dashboard and spectator integration check using loopback ports 5296 and 5297. Run with the regular server stopped. It closes both listeners when done.
+### Test and build
 
-- `npm test` builds both pages, tests local HTTPS and WSS with in-memory TLS sockets, simulates controller events, drives three complete laps and checks scene geometry and camera switches with a recording renderer.
-- `node scripts/render-check.mjs 2` measures geometry buffer sizes, triangle counts and draw calls across 120 chase camera positions with four rivals. Use 1 or 3 to compare Low or High. This CPU-only check excludes post-processing and textures and does not measure GPU frame rate.
-- `npm run build` refreshes dist. `npm run standalone` rebuilds Helios Racing.html.
-- Before the demo, verify actual Safari WebGL output, iPhone sensor permission, multi-touch, sound and FPS on the target devices. Disconnect the phone once and test keyboard recovery.
+Run these commands from the project root after `npm ci`. Use a separate checkout during live races because tests and builds can rewrite `dist/`.
 
-Physics runs at a fixed 120 Hz in src/car.js. Track samples are shared by the renderer, AI, guide and HUD. src/race.js owns timing, AI, contacts and records. src/view.js coordinates the Three.js scene. src/audio.js synthesizes the race sounds. src/music.js plays the menu soundtrack. src/poses.js smooths motion between physics steps. server.mjs and relay.mjs serve the game and relay controls.
+| Command | Result |
+| --- | --- |
+| `npm test` | Runs the race, rendering, network, controller and audio tests |
+| `node scripts/grid-check.mjs` | Tests eight drivers, dashboards, a spectator and reconnection on loopback ports 5296 and 5297 |
+| `node scripts/render-check.mjs 2` | Counts draw calls, triangles and geometry buffers at Balanced quality. Use 1 or 3 for the other presets. This does not measure GPU frame rate. |
+| `npm run build` | Builds the server pages under `dist/` |
+| `npm run standalone` | Refreshes the offline **Helios Racing.html** file |
+| `node scripts/build-solo.mjs` | Creates the static browser demo and `build-day/Helios-Racing-Solo.zip` |
+
+### Refresh GitHub Pages
+
+Run the following commands from the project root on macOS or Linux. Test the generated page, then commit the updated `docs/index.html`. GitHub Pages serves `/docs` on the `main` branch. Keep local certificates, keys, runtime logs and controller codes out of the repository.
+
+```sh
+node scripts/build-solo.mjs
+cp build-day/helios-racing/dist/index.html docs/index.html
+```
