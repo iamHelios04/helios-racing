@@ -18,7 +18,7 @@ export function aim(cam,target,p,a,mode,orbit,now){
       focus(20,-1.65)
       return 75+p.v*.095
     }
-    case 2:follow(.71,1.385,.08);focus(10,.18);return 74
+    case 2:follow(.33,1.36,.035);focus(10,.18);return 74
     case 3:follow(-2.71,.345);focus(12,.5);return 83
     case 5:{
       const sector=Math.floor((p.s+30)/165)

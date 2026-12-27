@@ -82,7 +82,7 @@ export function view(canvas,renderer=new T.WebGLRenderer({canvas,alpha:false,ant
     lastDraw=-1
   }
   resize();window.addEventListener('resize',resize)
-  const target=new T.Vector3()
+  const target=new T.Vector3(),localEye=new T.Vector3()
   function put(m,s,d,yaw){
     const a=at(s,d)
     m.position.set(a.x,0,a.z);m.rotation.y=-a.angle-yaw
@@ -99,6 +99,7 @@ export function view(canvas,renderer=new T.WebGLRenderer({canvas,alpha:false,ant
         assets.add(m);if(m.map)assets.add(m.map)
       }
     })
+    lighting.skyline.dispose()
     assets.forEach(a=>a.dispose())
     post.dispose()
     renderer.renderLists?.dispose()
@@ -149,10 +150,14 @@ export function view(canvas,renderer=new T.WebGLRenderer({canvas,alpha:false,ant
           }
           continue
         }
-        m.userData.repaint(c.paint??colors[c.id])
+        const paint=c.paint??colors[c.id]
+        m.userData.repaint(paint)
+        const aiNumber=c.id*13+5
+        m.userData.badge(c.number??(aiNumber===p.number?aiNumber+1:aiNumber),paint)
         m.userData.flap.rotation.x=c.drs?-1.39:-.235
-        m.userData.glow.material.opacity=c.brake?.95:.21
-        m.userData.light.material.color.set(c.brake?0xff2107:0x690308)
+        const braking=c.brake>.15
+        m.userData.glow.material.opacity=braking?.65:.074
+        m.userData.light.material.color.setRGB(braking?2.4:.62,.014,.004)
       }
     }
     distant.visible=farCount>0
@@ -170,7 +175,8 @@ export function view(canvas,renderer=new T.WebGLRenderer({canvas,alpha:false,ant
       ghost.visible=ghost.position.distanceToSquared(model.position)>8
     }
     const {wheels,discs,light,glow,flap}=model.userData
-    glow.material.opacity=menu?.15:.36+p.brake*.63
+    model.userData.compound(p.tyre)
+    glow.material.opacity=menu?.09:.17+p.brake*.63
     flap.rotation.x=ease(flap.rotation.x,!menu&&p.drs?-1.39:-.235,17,dt)
     for(let i=0;i<4;i++){
       wheels[i].scale.set(1,1-.012*p.brake,1-.012*p.brake)
@@ -179,7 +185,9 @@ export function view(canvas,renderer=new T.WebGLRenderer({canvas,alpha:false,ant
       if(i<2)wheels[i].rotation.y=menu?.09:-p.steer*.23
     }
     light.material.color.setRGB(!menu&&p.brake>.15?3:.8,.009,.004)
-    discs.color.setRGB(.1+1.9*p.brake,.028+p.brake*.077,.009)
+    // Incandescence tracks accumulated heat, including the cool-down on straights.
+    const heat=menu?0:T.MathUtils.smoothstep(p.brakeTemp??240,430,1010)
+    discs.color.setRGB(.025+1.8*heat,.022+.33*heat*heat,.023+.018*heat)
     model.userData.body.position.y=menu?0:.004*Math.sin(now*33)*p.v/90+(p.kerb?.018:0)
     model.userData.body.rotation.x=menu?0:-.004*(p.accG||0)
     model.userData.body.rotation.z=menu?0:-.004*(p.latG||0)
@@ -203,6 +211,15 @@ export function view(canvas,renderer=new T.WebGLRenderer({canvas,alpha:false,ant
       lastShot=mode
       cam.updateProjectionMatrix();cam.lookAt(target)
       if(mode<5)cam.rotateZ(p.steer*v*(mode===4?.057:.022))
+    }
+    // A solid tyre hides its outer hub, brake and lettering from the
+    // opposite side. Allow for the front steering angle and protruding nut.
+    model.worldToLocal(localEye.copy(cam.position))
+    for(const wheel of wheels){
+      const {x,z}=wheel.position,angle=wheel.rotation.y
+      const across=(localEye.x-x)*Math.cos(angle)-(localEye.z-z)*Math.sin(angle)
+      const face=wheel.userData.face
+      face.visible=across*Math.sign(x)>Math.abs(face.position.x)-.06
     }
     wheelDisplay(p,(mode===1||mode===4)&&!menu)
     const bright=conditions(r,cam,level,now,menu)

@@ -3,7 +3,24 @@ import {texture} from './mesh.js'
 import {clearance} from './festival.js'
 import {at,step,N,wall,length} from './track.js'
 
-// Phong clear coat with a cheap reflected sky band. No environment capture pass.
+// A prefiltered skyline wraps around the car in world space. The same
+// panorama serves the grid without rendering six extra camera views.
+function skyline(){
+  const map=texture(512,128,c=>{
+    c.fillStyle='#fff';c.fillRect(0,0,512,128)
+    for(let i=0;i<64;i++){
+      const h=8+Math.floor(17*(1+Math.sin(i*7.54))*Math.abs(Math.sin(i*.23)))
+      c.fillStyle=i%3?'#353e52':'#637386'
+      c.fillRect(i*8,85-h,8,h+8)
+      c.fillStyle='#ffdba6'
+      for(let j=3;j<h;j+=5)if((i+j)%3)c.fillRect(i*8+1,85-j,5,1)
+    }
+    c.fillStyle='#252734';c.fillRect(0,87,512,41)
+    c.fillStyle='#aca8a1';c.fillRect(0,92,512,3)
+  })
+  map.wrapS=T.RepeatWrapping
+  return map
+}
 export function finishBody(model,paint,lighting){
   const body=model.userData.body
   const attr=body.geometry.attributes.color
@@ -27,19 +44,57 @@ export function finishBody(model,paint,lighting){
     for(const i of indices)attr.setXYZ(i,c.r,c.g,c.b)
     attr.needsUpdate=true
   }
-  body.material.shininess=95
+  const panel=new Uint8Array(attr.count)
+  for(const i of indices)panel[i]=1
+  body.geometry.setAttribute('painted',new T.BufferAttribute(panel,1))
+  lighting.skyline??=skyline()
+  body.material.shininess=105
   body.material.onBeforeCompile=shader=>{
     shader.uniforms.trackWeather=lighting.weather
     shader.uniforms.trackDetail=lighting.detail
-    shader.vertexShader='varying vec3 coatPosition;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\ncoatPosition=position;')
-    shader.fragmentShader='uniform vec3 trackWeather; uniform float trackDetail; varying vec3 coatPosition;\n'+shader.fragmentShader
-    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+    shader.uniforms.panorama={value:lighting.skyline}
+    shader.uniforms.insignia={value:model.userData.mark}
+    shader.vertexShader='attribute float painted; varying float coatMask; varying vec3 coatPosition;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\ncoatPosition=position;coatMask=painted;')
+    shader.fragmentShader='uniform sampler2D panorama,insignia; varying float coatMask; uniform vec3 trackWeather; uniform float trackDetail; varying vec3 coatPosition;\n'+shader.fragmentShader
+    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      vec3 local=coatPosition;
+      float side=abs(local.x);
+      // Pinstripe and wordmark follow the actual curved panels, including
+      // suspension travel. Paint selection never recolours the exposed carbon.
+      if(coatMask>.5){
+        vec3 graphite=vec3(.009,.012,.022);
+        vec3 gold=vec3(.98,.47,.059);
+        float z=local.z;
+        if(z>-.65 && z<1.55 && side>.385){
+          float edge=local.y-(.27+.115*smoothstep(.03,.88,z)+.10*max(0.,-z-.1));
+          diffuseColor.rgb=mix(graphite,diffuseColor.rgb,smoothstep(.01,.017,edge));
+          diffuseColor.rgb=mix(diffuseColor.rgb,gold,1.-smoothstep(.004,.012,abs(edge)));
+          vec2 label=vec2(.5-sign(local.x)*(z+.015)/.716,.5+(local.y-.438-.051*z)/.13);
+          if(side>.76 && all(lessThan(abs(label-.5),vec2(.5)))){
+            float ink=texture2D(insignia,label).a;
+            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.96),ink);
+          }
+        }
+        if(z>.29 && z<1.92 && side<.38 && local.y>.47){
+          float sweep=local.y-(1.13-.45*z+.023*sin(z*4.));
+          float band=smoothstep(-.012,.003,sweep)*(1.-smoothstep(.096,.107,sweep));
+          diffuseColor.rgb=mix(diffuseColor.rgb,graphite,band);
+          diffuseColor.rgb=mix(diffuseColor.rgb,gold,1.-smoothstep(.005,.011,abs(sweep)));
+        }
+        if(z<-.77 && side<.31){
+          float edge=side-(.058+.054*(z+2.53));
+          diffuseColor.rgb=mix(diffuseColor.rgb,graphite,smoothstep(0.,.006,edge));
+          diffuseColor.rgb=mix(diffuseColor.rgb,gold,1.-smoothstep(.003,.009,abs(edge)));
+        }
+      }
+    `).replace('#include <opaque_fragment>',`
       vec3 eye=normalize(vViewPosition);
       vec3 ray=inverseTransformDirection(reflect(-eye,normal),viewMatrix);
       float daylight=trackWeather.x, night=trackWeather.y, wet=trackWeather.z;
       float paint=max(vColor.r,max(vColor.g,vColor.b));
-      float coat=mix(.19,1.,smoothstep(.019,.32,paint));
+      float coat=mix(.12,1.,max(coatMask,smoothstep(.019,.32,paint)));
       float fresnel=.04+.96*pow(1.-clamp(dot(eye,normal),0.,1.),5.);
       vec3 zenith=mix(vec3(.16,.25,.42),vec3(.22,.38,.63),daylight);
       vec3 horizon=mix(vec3(.64,.48,.37),vec3(.60,.69,.76),daylight);
@@ -50,15 +105,19 @@ export function finishBody(model,paint,lighting){
       if(trackDetail>1.){
         vec3 sun=normalize(vec3(.734,.16+daylight*.48,.672));
         reflection+=vec3(1.,.72,.43)*pow(max(0.,dot(ray,sun)),60.)*(1.-max(night,wet*.8));
-        float horizonLine=1.-smoothstep(.015,.115,abs(ray.y-.17));
-        reflection*=.88+.16*horizonLine;
+        vec2 uvSky=vec2(.5+atan(ray.x,ray.z)*.159155,.34+ray.y*.88);
+        vec3 city=texture2D(panorama,uvSky).rgb;
+        reflection*=mix(vec3(.10),vec3(1.25),city);
+        reflection+=vec3(.58,.43,.24)*night*max(0.,city.r-city.b);
         if(paint<.019&&trackDetail>2.){
           vec2 weave=coatPosition.xz*490.;
           float resolved=1.-smoothstep(.7,2.9,length(fwidth(weave)));
           outgoingLight+=.006*resolved*sin(weave.x+weave.y)*sin(weave.x-weave.y);
         }
       }
-      outgoingLight+=reflection*coat*(.065+.65*fresnel);
+      float cavity=smoothstep(.075,.58,coatPosition.y);
+      outgoingLight*=mix(.49,1.,cavity);
+      outgoingLight+=reflection*coat*(.072+.84*fresnel)*(.50+.50*cavity);
       #include <opaque_fragment>`)
   }
 }

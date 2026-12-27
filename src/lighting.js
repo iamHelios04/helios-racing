@@ -33,31 +33,54 @@ export function carShadow(scene,car,lighting,renderer){
 // Lit wheel display for the driver view. Redraw its small texture only at a
 // change in the live readings.
 export function dash(parent){
-  const column=new T.Group(),trim=batch()
+  const column=new T.Group(),trim=batch(true)
   const carbon=0x151522
   column.position.set(0,.841,-.526)
   column.rotation.order='YXZ'
   column.rotation.x=-.31
   for(const s of [-1,1]){
-    // Gloves turn with the column, with a raised thumb and stitched cuff.
-    trim.ball(.19*s,-.002,.034,.045,.071,.045,0x161922)
-    trim.ball(.167*s,.029,.054,.023,.042,.019,0xf3461c)
-    trim.rod([.19*s,-.044,.038],[.255*s,-.175,.106],.041,0x222533,.062)
-    trim.rod([.204*s,-.068,.051],[.211*s,-.084,.06],.049,0xff5629)
-    for(let j=0;j<3;j++)trim.box(s*.202,.037-j*.021,.068,.032,.006,.007,0xd6d9e6)
+    // Fingers curl around the rubber grips. Raised seams follow the glove
+    // backs and stop at the flexible joint of the thumb.
+    const fabric=0x252937,palm=0x12151c,seam=0xff5823
+    trim.ball(.202*s,-.007,.041,.043,.068,.037,fabric)
+    for(let j=0;j<4;j++){
+      const y=.044-.024*j,x=.213+.005*Math.sin(j)
+      trim.rod([s*x,y,.05],[s*(x+.011),y,.009],.014,palm,.012,8)
+      trim.rod([s*x,y+.006,.052],[s*(x+.011),y+.006,.014],.003,seam)
+      trim.ball(s*x,y,.054,.021,.012,.016,0x383d47)
+    }
+    trim.rod([s*.196,-.013,.058],[s*.163,.021,.064],.023,palm,.016,10)
+    trim.rod([s*.163,.021,.064],[s*.158,.043,.053],.016,palm,.014,10)
+    trim.ball(s*.158,.043,.053,.014,.014,.014,palm)
+    trim.rod([s*.19,-.007,.077],[s*.157,.026,.077],.004,seam)
+    trim.rod([s*.157,.026,.077],[s*.153,.046,.063],.004,seam)
+    trim.rod([s*.203,-.051,.04],[s*.258,-.175,.104],.04,fabric,.059,12)
+    trim.rod([s*.216,-.073,.051],[s*.223,-.089,.06],.049,palm,.05,12)
+    trim.rod([s*.221,-.086,.059],[s*.223,-.09,.061],.051,seam,.051,12)
+    for(let j=0;j<3;j++)trim.box(s*(.206+j*.005),.022-j*.009,.079,.022,.004,.002,0xf9f9f8,0,0,-s*.43)
     trim.box(.183*s,0,0,.048,.168,.059,carbon,0,0,s*.13)
     trim.rod([.175*s,.073,0],[.106*s,.076,0],.018,carbon)
     trim.rod([.175*s,-.069,0],[.102*s,-.078,0],.019,carbon)
     for(let j=0;j<3;j++){
-      trim.rod([s*.144,.044-.04*j,.018],[s*.144,.044-.04*j,.032],.011,[0xff3520,0x2bdeea,0xffd445][j])
+      const y=.044-.04*j
+      trim.rod([s*.142,y,.018],[s*.142,y,.031],.013,0x545862,.013,16)
+      trim.rod([s*.142,y,.031],[s*.142,y,.036],.011,palm,.01,16)
+      trim.rod([s*.142,y,.036],[s*.142,y,.039],.009,[0xff3520,0x2bdeea,0xffd445][j],.008,16)
+      trim.box(s*.142,y,.039,.009,.002,.001,0xffffff)
+    }
+    for(const y of [-.074,.078]){
+      trim.rod([s*.121,y,.022],[s*.121,y,.024],.004,0x8b909d,.003,8)
+      trim.rod([s*.121,y,.024],[s*.121,y,.025],.0019,palm,.0019,6)
     }
   }
-  trim.box(0,0,0,.287,.168,.044,carbon)
+  trim.box(0,0,0,.305,.166,.044,carbon)
+  for(const y of [-.068,.076])trim.box(0,y,.022,.259,.002,.002,0x68717b)
+  column.scale.setScalar(.93)
   const face=texture(384,192,()=>{})
   face.generateMipmaps=false;face.minFilter=T.LinearFilter
   const screen=plane(column,face,.256,.137,0,.004,.024,0,0,0,{transparent:false,depthWrite:true})
   screen.name='Wheel display'
-  column.add(trim.finish())
+  column.add(trim.finish(new T.MeshPhongMaterial({vertexColors:true,shininess:19,specular:0x20222a})))
   parent.add(column)
   column.visible=false
   const c=face.image.getContext('2d')
@@ -72,14 +95,19 @@ export function dash(parent){
     const current=[kmh,rpm,p.gear,!!p.drs,battery,!!p.boost].join('-')
     if(current===last)return
     last=current
-    c.fillStyle='#07111b';c.fillRect(0,0,384,192)
+    c.fillStyle='#081019';c.fillRect(0,0,384,192)
+    c.fillStyle='#202a37'
+    c.fillRect(0,28,384,2);c.fillRect(0,150,384,2)
+    for(const x of [128,252])c.fillRect(x,36,2,108)
     for(let i=0;i<16;i++){
       c.fillStyle=shift?'#a6ffde':i>=count?'#2e3141':i<7?'#62ffc7':i<13?'#ff4931':'#bb83ff'
-      c.fillRect(5+i*24,6,18,16)
+      c.beginPath();c.arc(12+i*24,13,8,0,7);c.fill()
+      c.fillStyle='#ffffff47';c.fillRect(9+i*24,8,6,2)
     }
     c.textAlign='center'
-    c.fillStyle=shift?'#55ffbf':'#fb4d29';c.fillRect(137,32,106,117)
-    c.fillStyle=shift?'#07111b':'#fff';c.font='900 113px Arial';c.fillText(p.gear,190,131)
+    c.fillStyle=shift?'#55ffbf':'#fb4d29';c.fillRect(137,34,106,113)
+    c.fillStyle='#100b17';c.fillRect(141,38,98,105)
+    c.fillStyle=shift?'#6fffd1':'#fff';c.font='900 113px Arial';c.fillText(p.gear,190,131)
     c.fillStyle='#fff';c.font='900 64px Arial';c.fillText(kmh,68,101,123)
     c.font='900 41px Arial';c.fillText(rpm,313,98,128)
     c.font='bold 26px Arial';c.fillStyle='#b3c6dd'

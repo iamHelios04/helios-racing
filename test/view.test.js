@@ -121,3 +121,36 @@ test('Mumbai scenery, animated local line and a visible, updating cockpit displa
   }
   display.dispose()
 })
+
+test('rival wing numbers, visible hubs, tyre tread and hot brakes update independently',()=>{
+  const ctx=new Proxy({},{get(o,k){return o[k]||(()=>ctx)}})
+  ctx.createImageData=(w,h)=>({data:new Uint8Array(w*h*4)})
+  globalThis.document={createElement:()=>({getContext:()=>ctx})}
+  globalThis.window={addEventListener(){},removeEventListener(){}}
+  Object.assign(globalThis,{innerWidth:1440,innerHeight:900,devicePixelRatio:1})
+  let player,rivals
+  const display=view({},{setDrawingBufferSize(){},render(scene){
+    player=scene.children.find(m=>m.userData.compound&&m.userData.number).userData
+    rivals=scene.children.filter(m=>m.userData.badge).map(m=>m.userData)
+  }})
+  const r=new Race({})
+  r.p.tyre='Medium'
+  display.draw(r,false,0,.016,0,false)
+  const badge=m=>m.flap.children[0].material.map
+  const [first,second]=rivals.map(badge)
+  assert.notEqual(first,second)
+  const a=first.version,b=second.version,cold=player.discs.color.r
+  const tread=player.wheels[0].children[0].material.map
+  assert.equal(tread.offset.y,0)
+  assert.ok(player.wheels.every(w=>!w.userData.face.visible))
+  r.cars[1].number=96
+  r.p.tyre='Wet';r.p.brakeTemp=900;r.p.brake=0
+  r.orbit=[Math.PI/2,.15,6]
+  display.draw(r,false,8,.016,1,false)
+  assert.equal(first.version,a+1)
+  assert.equal(second.version,b)
+  assert.equal(tread.offset.y,.5)
+  assert.ok(player.discs.color.r>cold)
+  assert.equal(player.wheels.filter(w=>w.userData.face.visible).length,2)
+  display.dispose()
+})
