@@ -1,6 +1,6 @@
 # Helios Racing · Mumbai Street GP
 
-**[Play now](https://iamhelios04.github.io/helios-racing/)** · [Watch an AI race](https://iamhelios04.github.io/helios-racing/#demo) · [Download the project](https://github.com/iamHelios04/helios-racing/archive/refs/heads/main.zip)
+**[Play now](https://iamhelios04.github.io/helios-racing/)** · [Watch an AI race](https://iamhelios04.github.io/helios-racing/demo.html#demo) · [Download the project](https://github.com/iamHelios04/helios-racing/archive/refs/heads/main.zip)
 
 Race an eight-speed open-wheel car through Gully Market, along the Mumbai waterfront and under a passing local train. Chase your ghost, take on the AI or host a race for up to eight drivers on the same Wi-Fi.
 
@@ -12,8 +12,8 @@ Race an eight-speed open-wheel car through Gully Market, along the Mumbai waterf
 
 | Version | How to launch | Available controls and modes |
 | --- | --- | --- |
-| **GitHub Pages** | Open [Play now](https://iamhelios04.github.io/helios-racing/) on a desktop with WebGL 2 | Keyboard or mouse, all 14 solo events, AI demo and replays |
-| **Hosted server** | Open the public address from [online hosting](#online-hosting) | CoMote for solo driving, phone gyro or keyboard / mouse for online rooms |
+| **Online game** | Open [Play now](https://iamhelios04.github.io/helios-racing/) on a desktop with WebGL 2 | CoMote for solo driving, phone gyro or keyboard / mouse for online rooms |
+| **Keyboard demo** | Open the [keyboard demo](https://iamhelios04.github.io/helios-racing/demo.html) | Keyboard or mouse, all 14 solo events, AI demo and replays |
 | **Offline** | Extract the project ZIP and double-click **Helios Racing.html** | Same solo features with no server or internet connection |
 | **Local server** | Follow [local installation](#local-installation) on one computer | All solo features, phone steering, CoMote, LAN races and spectators |
 
@@ -21,7 +21,7 @@ The screenshot above shows the local version. Your phone acts as the wheel while
 
 ## Your first lap
 
-1. Open the [game](https://iamhelios04.github.io/helios-racing/) and click **Solo Race**. For a single timed lap without traffic, choose **Race Setup → Race → Event → Judges Cup**, then **Apply Setup** and **Judges Cup**.
+1. Open the [keyboard demo](https://iamhelios04.github.io/helios-racing/demo.html) and click **Solo Race**. For a single timed lap without traffic, choose **Race Setup → Race → Event → Judges Cup**, then **Apply Setup** and **Judges Cup**.
 2. Hold **W** during the lights. The car holds formation on a rolling start. Take control when the red lights go out. The default gearbox shifts automatically.
 3. Tap **A** and **D** to steer. Follow the arrows on the road. Green means go, amber means lift off the throttle and red means brake with **S**. Slow down before turning and accelerate as you straighten the car.
 4. Press **C** once from Chase for the cockpit. Press **P** to pause a solo race, or **Esc** twice to get back to the menu.
@@ -138,6 +138,8 @@ Press **C** to cycle through Chase, Cockpit, Halo, Nose, Helmet, Trackside, Heli
 
 ## Online hosting
 
+The [GitHub Pages home page](https://iamhelios04.github.io/helios-racing/) displays the hosted game and its CoMote QR. It currently uses a temporary preview. If the preview is offline, use the **Keyboard demo** link. After deploying a permanent server, set the `iframe` URL in `docs/index.html` to the new HTTPS address.
+
 On [Render](https://render.com/docs/web-services), create a **Web Service** from the GitHub branch containing the hosted-mode changes. Select **Node** and the **Free** instance type. Use `npm ci` as the build command and `npm run dev` as the start command. Set `NODE_VERSION` to `22` if the selected runtime is older than Node 22.12. Render provides the public URL and port automatically. On another Node host with an HTTPS reverse proxy, set `HELIOS_PUBLIC_URL` to your public HTTPS origin and forward HTTP and WebSocket upgrades to the app’s `PORT`.
 
 - **Solo.** Open the hosted URL on the racing computer. Scan the QR inside CoMote v3, start streaming and open WebView. When the game shows **COMOTE LINKED**, start your event. **Watch AI** is available before pairing. Taking over requires CoMote.
@@ -246,7 +248,7 @@ Music pauses when racing or when the tab is hidden. The menu volume slider and *
 
 | Symptom | What to check |
 | --- | --- |
-| No phone buttons or LAN Race | Open the server address from [local installation](#local-installation). GitHub Pages and the offline file have solo controls only. |
+| No phone QR or room button | Open the [online game](https://iamhelios04.github.io/helios-racing/) for CoMote and online rooms, or follow [local installation](#local-installation) for LAN play. |
 | Cannot connect to localhost | Start the launcher or run `npm run dev`. Wait for the verification message. Try IPv4 loopback on the host. Check `.apex/launch.log` if the Mac launcher failed. |
 | Port is busy | On macOS or Linux, try `PORT=5180 COMOTE_PORT=5181 npm run dev`. Use the new addresses printed in the terminal. |
 | QR will not load | Check that both devices use the same network. Guest Wi-Fi can block local devices. Try a private hotspot. Restart the server after changing networks and scan a new code. |
@@ -286,9 +288,9 @@ Run these commands from the project root after `npm ci`. Use a separate checkout
 
 ### Refresh GitHub Pages
 
-Run the following commands from the project root on macOS or Linux. Test the generated page, then commit the updated `docs/index.html`. GitHub Pages serves `/docs` on the `main` branch. Keep local certificates, keys, runtime logs and controller codes out of the repository.
+Run the following commands from the project root on macOS or Linux to refresh the keyboard demo. Test the generated page, then commit `docs/demo.html`. GitHub Pages serves `/docs` on the `main` branch. Keep local certificates, keys, runtime logs and controller codes out of the repository.
 
 ```sh
 node scripts/build-solo.mjs
-cp build-day/helios-racing/dist/index.html docs/index.html
+cp build-day/helios-racing/dist/index.html docs/demo.html
 ```
