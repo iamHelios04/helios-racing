@@ -1,12 +1,20 @@
 # Helios Racing · Mumbai Street GP
 
-**[Play now](https://helios-racing.onrender.com/)** · [Watch an AI race](https://iamhelios04.github.io/helios-racing/demo.html#demo) · [Download the project](https://github.com/iamHelios04/helios-racing/archive/refs/heads/main.zip)
+**Play online → [https://helios-racing.onrender.com/](https://helios-racing.onrender.com/)**
 
-Race an eight-speed open-wheel car through Gully Market, along the Mumbai waterfront and under a passing local train. Chase your ghost, take on the AI or host a race for up to eight drivers on the same Wi-Fi.
+Race through Gully Market and along the Mumbai waterfront solo or with up to eight drivers online. Open the link on a computer. Each driver can use a keyboard and mouse or steer with their phone. No download or sign-in required.
+
+**Race with friends**
+
+1. **Host** — Choose **Room Race → Create Room**. Share the five-character code or select **Copy invite link**.
+2. **Join** — Open the invite link, or open the [online game](https://helios-racing.onrender.com/), choose **Room Race** and enter the code. Press **Join**, then **I Am Ready**.
+3. **Start** — Once everyone is ready, the host presses **Start Race**. Players can be on different networks.
+
+[Watch an AI race](https://iamhelios04.github.io/helios-racing/demo.html#demo) · [Download the project](https://github.com/iamHelios04/helios-racing/archive/refs/heads/main.zip)
 
 [![Helios Racing's red number 07 car on the starting grid in front of Helios Chai Point. Open the playable game.](docs/menu.jpg)](https://helios-racing.onrender.com/)
 
-[First lap](#your-first-lap) · [Controls](#controls) · [Car setup](#car-and-race-setup) · [Events](#all-14-events) · [Installation](#local-installation) · [Phone](#phone-steering) · [Multiplayer](#lan-multiplayer) · [Troubleshooting](#troubleshooting) · [Development](#development)
+[First lap](#your-first-lap) · [Controls](#controls) · [Car setup](#car-and-race-setup) · [Events](#all-14-events) · [Installation](#local-installation) · [Phone](#phone-steering) · [Online rooms](#online-hosting) · [LAN](#lan-multiplayer) · [Troubleshooting](#troubleshooting) · [Development](#development)
 
 ## Choose how to play
 
@@ -21,7 +29,7 @@ The screenshot above shows the local version. Your phone acts as the wheel while
 
 ## Your first lap
 
-1. Open the [keyboard demo](https://iamhelios04.github.io/helios-racing/demo.html) and click **Solo Race**. For a single timed lap without traffic, choose **Race Setup → Race → Event → Judges Cup**, then **Apply Setup** and **Judges Cup**.
+1. Open the [online game](https://helios-racing.onrender.com/) and click **Solo Race**. For a single timed lap without traffic, choose **Race Setup → Race → Event → Judges Cup**, then **Apply Setup** and **Judges Cup**.
 2. Hold **W** during the lights. The car holds formation on a rolling start. Take control when the red lights go out. The default gearbox shifts automatically.
 3. Tap **A** and **D** to steer. Follow the arrows on the road. Green means go, amber means lift off the throttle and red means brake with **S**. Slow down before turning and accelerate as you straighten the car.
 4. Press **C** once from Chase for the cockpit. Press **P** to pause a solo race, or **Esc** twice to get back to the menu.
