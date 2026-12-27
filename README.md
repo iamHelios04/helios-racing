@@ -12,7 +12,7 @@ Race an eight-speed open-wheel car through Gully Market, along the Mumbai waterf
 
 | Version | How to launch | Available controls and modes |
 | --- | --- | --- |
-| **Online game** | Open [Play now](https://iamhelios04.github.io/helios-racing/) on a desktop with WebGL 2 | CoMote for solo driving, phone gyro or keyboard / mouse for online rooms |
+| **Online game** | Open [Play now](https://iamhelios04.github.io/helios-racing/) on a desktop with WebGL 2 | Keyboard / mouse or Phone Gyro in solo events and online rooms |
 | **Keyboard demo** | Open the [keyboard demo](https://iamhelios04.github.io/helios-racing/demo.html) | Keyboard or mouse, all 14 solo events, AI demo and replays |
 | **Offline** | Extract the project ZIP and double-click **Helios Racing.html** | Same solo features with no server or internet connection |
 | **Local server** | Follow [local installation](#local-installation) on one computer | All solo features, phone steering, CoMote, LAN races and spectators |
@@ -138,12 +138,12 @@ Press **C** to cycle through Chase, Cockpit, Halo, Nose, Helmet, Trackside, Heli
 
 ## Online hosting
 
-The [GitHub Pages home page](https://iamhelios04.github.io/helios-racing/) displays the hosted game and its CoMote QR. It currently uses a temporary preview. If the preview is offline, use the **Keyboard demo** link. After deploying a permanent server, set the `iframe` URL in `docs/index.html` to the new HTTPS address.
+The [GitHub Pages home page](https://iamhelios04.github.io/helios-racing/) displays a temporary preview of the online game. If the preview is offline, use the **Keyboard demo** link. After deploying a permanent server, share its HTTPS address or set the `iframe` URL in `docs/index.html` to that address.
 
-On [Render](https://render.com/docs/web-services), create a **Web Service** from the GitHub branch containing the hosted-mode changes. Select **Node** and the **Free** instance type. Use `npm ci` as the build command and `npm run dev` as the start command. Set `NODE_VERSION` to `22` if the selected runtime is older than Node 22.12. Render provides the public URL and port automatically. On another Node host with an HTTPS reverse proxy, set `HELIOS_PUBLIC_URL` to your public HTTPS origin and forward HTTP and WebSocket upgrades to the app’s `PORT`.
+Use [Deploy on Render](https://render.com/deploy?repo=https://github.com/iamHelios04/helios-racing) to create the free Node.js Web Service defined in `render.yaml`. Render supplies the public HTTPS address and port. On another Node host with an HTTPS reverse proxy, set `HELIOS_PUBLIC_URL` to your public HTTPS origin and forward HTTP and WebSocket upgrades to the app’s `PORT`.
 
-- **Solo.** Open the hosted URL on the racing computer. Scan the QR inside CoMote v3, start streaming and open WebView. When the game shows **COMOTE LINKED**, start your event. **Watch AI** is available before pairing. Taking over requires CoMote.
-- **Room Race.** Open **Room Race → Create Room** and share the displayed five-character code. Friends open the same hosted URL, enter the code and press **Join**. Each player chooses **Keyboard / mouse** or **Phone gyro · Safari**. Phone players scan their own controller QR and enable motion. Once the players are ready, the host starts the race.
+- **Solo.** Choose **Keys** to drive immediately. Choose **Phone Gyro** to display your controller QR. Scan it with your phone camera, open the wheel in the phone browser, tap **Enable motion**, and recenter. Start the race from the computer or the wheel.
+- **Room Race.** Open **Room Race → Create Room** and share the displayed five-character code. Friends open the same hosted URL, enter the code and press **Join**. Each player chooses **Keyboard / mouse** or **Phone Gyro**. Phone players scan their own controller QR and enable motion. Once the players are ready, the host starts the race.
 
 Render’s free service [sleeps after 15 minutes without incoming traffic](https://render.com/docs/free). Let the game load before scanning a QR. Active rooms live in server memory and expire if the service restarts.
 
@@ -248,7 +248,7 @@ Music pauses when racing or when the tab is hidden. The menu volume slider and *
 
 | Symptom | What to check |
 | --- | --- |
-| No phone QR or room button | Open the [online game](https://iamhelios04.github.io/helios-racing/) for CoMote and online rooms, or follow [local installation](#local-installation) for LAN play. |
+| No phone QR or room button | Open the [online game](https://iamhelios04.github.io/helios-racing/) and select **Phone Gyro**, or follow [local installation](#local-installation) for LAN play. |
 | Cannot connect to localhost | Start the launcher or run `npm run dev`. Wait for the verification message. Try IPv4 loopback on the host. Check `.apex/launch.log` if the Mac launcher failed. |
 | Port is busy | On macOS or Linux, try `PORT=5180 COMOTE_PORT=5181 npm run dev`. Use the new addresses printed in the terminal. |
 | QR will not load | Check that both devices use the same network. Guest Wi-Fi can block local devices. Try a private hotspot. Restart the server after changing networks and scan a new code. |

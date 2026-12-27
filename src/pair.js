@@ -1,30 +1,30 @@
 const $=id=>document.getElementById(id)
-export function pairing(key,hosted=false,inRoom=()=>false){
-  let selected=hosted?'keyboard':'phone',pair,online=false,shown
+export function pairing(key,hosted=false){
+  let mode=hosted?'keyboard':'phone',pair,online=false
   if(location.protocol==='file:'){
     $('pair').hidden=$('lan').hidden=true
     return {mode:()=> 'keyboard',update(){}}
   }
   const choices=hosted?['keyboard','phone']:['phone','keyboard','comote']
-  const preference=hosted?'heliosRoomControls':'apexMode'
-  try{if(choices.includes(sessionStorage[preference]))selected=sessionStorage[preference]}catch{}
-  const mode=()=>hosted&&!inRoom()?'comote':selected
+  const preference=hosted?'heliosWebControls':'apexMode'
+  try{if(choices.includes(sessionStorage[preference]))mode=sessionStorage[preference]}catch{}
   if(hosted){
-    $('modeTabs').hidden=true
+    $('modeTabs').querySelector('[data-mode="comote"]').remove()
+    $('modeTabs').querySelector('[data-mode="phone"]').textContent='Phone Gyro'
     $('wheelChoice').querySelector('[value="comote"]').remove()
+    $('wheelChoice').querySelector('[value="phone"]').textContent='Phone Gyro'
   }
   function refresh(){
-    const modeName=shown=mode()
-    const native=modeName==='comote',keys=modeName==='keyboard'
+    const native=mode==='comote',keys=mode==='keyboard'
     const title=native?'CoMote':keys?'Keyboard':'Phone gyro'
     const tip=keys?'WASD or arrows. Hold Space for DRS.':native?
       'Scan with CoMote v3. Start streaming and open WebView. Turn sideways, flip if needed, then recenter.':
-      'Scan with Camera. Open in Safari, enable motion and recenter.'
+      'Scan with your phone camera. Open the wheel, enable motion and recenter.'
     const ready=online||keys
-    $('wheelChoice').value=selected
-    document.querySelectorAll('[data-mode]').forEach(e=>e.classList.toggle('selected',e.dataset.mode===modeName))
+    $('wheelChoice').value=mode
+    document.querySelectorAll('[data-mode]').forEach(e=>e.classList.toggle('selected',e.dataset.mode===mode))
     $('connection').classList.toggle('on',online)
-    $('device').textContent=online?title.toUpperCase()+' LINKED':hosted&&!keys?title.toUpperCase()+' REQUIRED':'KEYBOARD'
+    $('device').textContent=online?title.toUpperCase()+' LINKED':'KEYBOARD'
     $('pairTitle').textContent=title.toUpperCase()+(online?' LINKED':'')
     $('pairTip').textContent=online?'Connected. Test the pedals and tilt.':keys?tip:native?'Scan inside the CoMote app':'Scan for Safari steering'
     $('address').textContent=keys?'':native?'Enlarge QR  ↗':'Show pairing steps  ↗'
@@ -38,12 +38,12 @@ export function pairing(key,hosted=false,inRoom=()=>false){
     $('lanURL').textContent=pair.base
     const source=native?pair.nativeQR:pair.qr
     for(const id of ['qr','wheelQR','largeQR'])if(source&&$(id).src!==source)$(id).src=source
-    if(native&&!pair.nativeReady)$('pairTip').textContent=$('how').textContent=hosted?'CoMote unavailable. Reload to try again.':'CoMote port unavailable. Use Phone or Keys.'
+    if(native&&!pair.nativeReady)$('pairTip').textContent=$('how').textContent='CoMote port unavailable. Use Phone or Keys.'
   }
   function select(next){
     if(!choices.includes(next))return
-    selected=next;online=false
-    try{sessionStorage[preference]=selected}catch{}
+    mode=next;online=false
+    try{sessionStorage[preference]=mode}catch{}
     refresh()
   }
   for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>select(b.dataset.mode)
@@ -60,14 +60,14 @@ export function pairing(key,hosted=false,inRoom=()=>false){
       if(!r.ok)throw Error()
       pair=await r.json();refresh()
     }catch{
-      if(mode()!=='keyboard')$('pairTip').textContent='Pairing unavailable. Retrying…'
+      if(mode!=='keyboard')$('pairTip').textContent='Pairing unavailable. Retrying…'
       setTimeout(loadPair,3000)
     }finally{clearTimeout(timer)}
   }
   loadPair()
   let last=0
-  return {mode,update(input,now){
-    if(input.online!==online||shown!==mode()){online=input.online;refresh()}
+  return {mode:()=>mode,update(input,now){
+    if(input.online!==online){online=input.online;refresh()}
     if((online||$('lobby').open)&&now-last>40){
       last=now
       const pedals=[input.brake?'BRAKE':'',input.gas?'GAS':'',input.drs?'DRS':'',input.ers?'ERS':'',input.up?'↑':'',input.down?'↓':''].filter(Boolean).join(' ')
