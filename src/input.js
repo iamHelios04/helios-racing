@@ -62,6 +62,6 @@ export function inputs(action,key,mode=()=> 'phone'){
   }
   read.telemetry=p=>send({dash:{v:Math.round(p.v*3.6),gear:p.gear,rpm:Math.round(p.rpm),
     steer:Math.round(p.steer*100)/100,drs:!!p.drs,boost:!!p.boost,zone:p.wet<.48&&zone(p.s),wear:Math.round(p.wear*100),battery:Math.round(p.battery*100),box:!!(p.callPit||p.boxing),
-    hit:p.hit>0,kerb:p.kerb,echo:pad.echo}})
+    throttle:Math.round((p.throttle||0)*100)/100,shifting:p.shift>0,hit:p.hit>0,kerb:p.kerb,echo:pad.echo}})
   return read
 }

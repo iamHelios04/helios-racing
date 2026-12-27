@@ -4,7 +4,7 @@ import {clearance} from './festival.js'
 import {at,step,N,wall,length} from './track.js'
 
 // Phong clear coat with a cheap reflected sky band. No environment capture pass.
-export function finishBody(model,paint){
+export function finishBody(model,paint,lighting){
   const body=model.userData.body
   const attr=body.geometry.attributes.color
   const base=new T.Color(paint),helmet=new T.Color(0xffce31),visor=[],indices=[],c=new T.Color()
@@ -27,19 +27,38 @@ export function finishBody(model,paint){
     for(const i of indices)attr.setXYZ(i,c.r,c.g,c.b)
     attr.needsUpdate=true
   }
-  body.material.shininess=76
+  body.material.shininess=95
   body.material.onBeforeCompile=shader=>{
+    shader.uniforms.trackWeather=lighting.weather
+    shader.uniforms.trackDetail=lighting.detail
+    shader.vertexShader='varying vec3 coatPosition;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\ncoatPosition=position;')
+    shader.fragmentShader='uniform vec3 trackWeather; uniform float trackDetail; varying vec3 coatPosition;\n'+shader.fragmentShader
     shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
-      vec3 apexEye=normalize(vViewPosition);
-      vec3 apexRay=inverseTransformDirection(reflect(-apexEye,normal),viewMatrix);
-      if(max(vColor.r,max(vColor.g,vColor.b))<.019){
-        vec2 weave=gl_FragCoord.xy*.85;
-        outgoingLight+=.003*(1.+sin(weave.x+weave.y)*sin(weave.x-weave.y));
+      vec3 eye=normalize(vViewPosition);
+      vec3 ray=inverseTransformDirection(reflect(-eye,normal),viewMatrix);
+      float daylight=trackWeather.x, night=trackWeather.y, wet=trackWeather.z;
+      float paint=max(vColor.r,max(vColor.g,vColor.b));
+      float coat=mix(.19,1.,smoothstep(.019,.32,paint));
+      float fresnel=.04+.96*pow(1.-clamp(dot(eye,normal),0.,1.),5.);
+      vec3 zenith=mix(vec3(.16,.25,.42),vec3(.22,.38,.63),daylight);
+      vec3 horizon=mix(vec3(.64,.48,.37),vec3(.60,.69,.76),daylight);
+      horizon=mix(horizon,vec3(.30,.39,.49),wet*.7);
+      vec3 reflection=mix(horizon,zenith,smoothstep(.02,.82,ray.y));
+      reflection=mix(vec3(.10,.09,.08),reflection,smoothstep(-.14,.07,ray.y));
+      reflection*=1.-.72*night;
+      if(trackDetail>1.){
+        vec3 sun=normalize(vec3(.734,.16+daylight*.48,.672));
+        reflection+=vec3(1.,.72,.43)*pow(max(0.,dot(ray,sun)),60.)*(1.-max(night,wet*.8));
+        float horizonLine=1.-smoothstep(.015,.115,abs(ray.y-.17));
+        reflection*=.88+.16*horizonLine;
+        if(paint<.019&&trackDetail>2.){
+          vec2 weave=coatPosition.xz*490.;
+          float resolved=1.-smoothstep(.7,2.9,length(fwidth(weave)));
+          outgoingLight+=.006*resolved*sin(weave.x+weave.y)*sin(weave.x-weave.y);
+        }
       }
-      float rim=pow(1.-clamp(dot(apexEye,normal),0.,1.),3.);
-      float strip=1.-smoothstep(0.,.075,abs(apexRay.y-.20));
-      vec3 horizon=mix(vec3(.23,.38,.77),vec3(1.,.33,.105),smoothstep(-.7,.85,apexRay.z));
-      outgoingLight+=horizon*(.16*strip+.32*rim)*smoothstep(.02,.4,max(max(vColor.r,vColor.g),vColor.b));
+      outgoingLight+=reflection*coat*(.065+.65*fresnel);
       #include <opaque_fragment>`)
   }
 }

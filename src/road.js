@@ -1,7 +1,8 @@
 import * as T from 'three'
 import {texture} from './mesh.js'
 import {samples,N,half,wall,step,at} from './track.js'
-export function road(scene){
+import {randomizer} from './world.js'
+export function road(scene,lighting){
   // Keep the two continuous textured surfaces in single batches. Split
   // trackside markings into short sections for camera frustum culling.
   const chunks=Array.from({length:Math.ceil(N/80)},()=>({pos:[],col:[],indices:[]}))
@@ -26,24 +27,26 @@ export function road(scene){
       indices.push(start,start+1,start+2,start,start+2,start+3)
     }
   }
-  strip(-half,half,0,0x656278)
+  strip(-half,half,0,0x73747a)
   const baseCount=surface.indices.length
-  const asphalt=texture(1024,1024,(ctx,w,h)=>{
+  const rand=randomizer()
+  const asphalt=texture(512,512,(ctx,w,h)=>{
     const image=ctx.createImageData(w,h)
+    const mortar=Array.from({length:h},(_,y)=>4*Math.sin(y/h*Math.PI*6)+2*Math.cos(y/h*Math.PI*16))
     for(let x=0;x<w;x++){
-      const band=Math.sin(x*7)*3+Math.random()*5
-      const skid=[290,385,638,733].reduce((n,k)=>n+Math.exp(-(((x-k)/33)**2)),0)
-      const base=162+band-skid*36-40*Math.pow(Math.abs(x-512)/512,5)
+      const u=x/w
+      const wheelTracks=[.29,.38,.62,.71].reduce((amount,center)=>amount+Math.exp(-(((u-center)/.044)**2)),0)
+      const base=169+3*Math.sin(x*.51)-wheelTracks*13-25*Math.pow(Math.abs(u-.5)*2,5)
       for(let y=0;y<h;y++){
         const i=4*(x+y*w)
-        const v=base+Math.random()*59
-        image.data[i]=v;image.data[i+1]=v;image.data[i+2]=v+9;image.data[i+3]=255
+        const grit=rand(),v=base+mortar[y]+(grit-.53)*47+(grit>.97?18:0)
+        image.data[i]=v;image.data[i+1]=v;image.data[i+2]=v+3;image.data[i+3]=255
       }
     }
     ctx.putImageData(image,0,0)
-    for(let n=0;n<160;n++){
-      ctx.fillStyle='rgba(20,18,25,.05)'
-      ctx.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*3,Math.random()*500)
+    for(let n=0;n<90;n++){
+      ctx.fillStyle=n%3?'rgba(18,18,20,.065)':'rgba(215,212,206,.075)'
+      ctx.fillRect(rand()*w,rand()*h,.4+rand()*2,3+rand()*215)
     }
   })
   asphalt.wrapT=T.RepeatWrapping;asphalt.anisotropy=4
@@ -89,34 +92,35 @@ export function road(scene){
   g.addGroup(0,baseCount,0)
   g.addGroup(baseCount,surface.indices.length-baseCount,1)
   const roadMat=new T.MeshBasicMaterial({map:asphalt,vertexColors:true,side:T.DoubleSide})
-  roadMat.userData.wet={value:0}
   roadMat.onBeforeCompile=shader=>{
-    shader.uniforms.wet=roadMat.userData.wet
+    shader.uniforms.trackWeather=lighting.weather
+    shader.uniforms.trackDetail=lighting.detail
     shader.vertexShader='varying vec3 apexWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n apexWorld=position;')
-    shader.fragmentShader='uniform float wet; varying vec3 apexWorld;\n'+shader.fragmentShader
+    shader.fragmentShader='uniform vec3 trackWeather; uniform float trackDetail; varying vec3 apexWorld;\n'+shader.fragmentShader
     shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
-      diffuseColor.rgb*=1.-.36*wet;
-      float stripEdge=abs(vMapUv.x-.5)*2.;
-      float lamp=pow(max(0.,cos(vMapUv.y*2.355)),5.)*pow(stripEdge,4.);
-      diffuseColor.rgb+=vec3(.115,.109,.17)*lamp;
-      diffuseColor.rgb+=vec3(.09,.018,.011)*pow(stripEdge,6.);
-      vec3 ray=normalize(apexWorld-cameraPosition);
-      float glint=pow(max(0.,dot(ray,vec3(.733,-.095,.673))),64.);
-      float sheen=pow(max(0.,1.+ray.y),5.);
-      float grain=smoothstep(.028,.105,diffuseColor.g);
-      diffuseColor.rgb+=vec3(1.,.36,.12)*glint*(.038+.27*grain);
-      float marks=abs(abs(vMapUv.x-.5+.035*sin(vMapUv.y*.64)+.011*sin(vMapUv.y*1.6))-.056);
-      float braking=smoothstep(.12,.8,sin(.83*vMapUv.y));
-      diffuseColor.rgb*=1.-.32*braking*(1.-smoothstep(.006,.02,marks));
-      diffuseColor.rgb+=vec3(.052,.044,.076)*sheen*(.29+grain);
-      float pool=pow(max(0.,cos(vMapUv.y*2.355-.28)),12.);
-      float glimmer=pow(max(0.,1.-abs(stripEdge-.75)),8.);
-      diffuseColor.rgb+=vec3(.15,.137,.125)*pool*glimmer*(.14+grain);
-      if(wet>.01){
-        float detail=grain+.045*sin(vMapUv.y*9.+vMapUv.x*11.);
-        float streak=pow(max(0.,1.-abs(stripEdge-.76+detail*.07)),18.);
-        diffuseColor.rgb+=wet*(vec3(.12,.16,.25)*sheen*(.35+detail)+vec3(.7,.68,.54)*streak*(.12+pool)*detail);
+      float daylight=trackWeather.x, night=trackWeather.y, wet=trackWeather.z;
+      float edge=abs(vMapUv.x-.5)*2.;
+      float lamp=pow(max(0.,cos(vMapUv.y*2.355)),8.);
+      vec3 look=normalize(cameraPosition-apexWorld);
+      float fresnel=pow(1.-clamp(look.y,0.,1.),5.);
+      vec3 sky=mix(vec3(.13,.16,.22),vec3(.20,.29,.40),daylight);
+      sky=mix(sky,vec3(.045,.067,.124),night);
+      diffuseColor.rgb*=1.-.39*wet-.45*night;
+      diffuseColor.rgb+=sky*fresnel*(.19+.58*wet);
+      diffuseColor.rgb+=vec3(.17,.115,.075)*edge*edge*lamp*(.20+.52*night);
+      if(trackDetail>1.){
+        float path=abs(abs(vMapUv.x-.5+.069*sin(vMapUv.y*.58))-.056);
+        diffuseColor.rgb*=1.-.25*smoothstep(.16,.81,sin(vMapUv.y*.89))*(1.-smoothstep(.005,.019,path));
+        vec3 sun=normalize(vec3(.734,.16+.48*daylight,.672));
+        vec3 reflection=vec3(-look.x,look.y,-look.z);
+        float glint=pow(max(0.,dot(reflection,sun)),mix(25.,92.,wet));
+        diffuseColor.rgb+=vec3(1.,.67,.35)*glint*(.055+.43*wet)*(1.-night)*(1.-.55*wet);
+        if(wet>.01){
+          float patches=smoothstep(-.33,.62,sin(vMapUv.y*1.38)*sin(vMapUv.x*25.));
+          float streak=pow(max(0.,1.-abs(edge-.73)),9.);
+          diffuseColor.rgb+=wet*patches*(sky*.2+vec3(.33,.23,.13)*lamp*streak)*(.33+fresnel*.67);
+        }
       }
     `)
   }

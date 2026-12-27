@@ -39,19 +39,44 @@ function gateway(scene){
   scene.add(group)
 }
 
-export function waterfront(scene){
+export function waterfront(scene,lighting){
   gateway(scene)
   const sea=texture(512,512,c=>{
     const grad=c.createLinearGradient(0,0,512,0)
-    grad.addColorStop(0,'#375078');grad.addColorStop(.44,'#94627a');grad.addColorStop(.56,'#c07875');grad.addColorStop(1,'#375078')
+    grad.addColorStop(0,'#536976');grad.addColorStop(.44,'#667985');grad.addColorStop(.56,'#70848e');grad.addColorStop(1,'#536976')
     c.fillStyle=grad;c.fillRect(0,0,512,512)
     for(let i=0;i<4600;i++){
-      c.fillStyle=i%4?'#27294541':'#ffc78087'
+      c.fillStyle=i%4?'#182b3441':'#d5e1dc65'
       c.fillRect(Math.random()*512,Math.random()*512,Math.random()*24+1,1)
     }
   })
   sea.wrapS=sea.wrapT=T.RepeatWrapping;sea.repeat.set(3,10)
-  plane(scene,sea,770,1400,-411,-.032,0,-Math.PI/2,0,0,{transparent:false,depthWrite:true})
+  const water=plane(scene,sea,770,1400,-411,-.032,0,-Math.PI/2,0,0,{transparent:false,depthWrite:true})
+  water.material.onBeforeCompile=shader=>{
+    shader.uniforms.trackWeather=lighting.weather
+    shader.uniforms.trackDetail=lighting.detail
+    shader.uniforms.waterTime=lighting.time
+    shader.vertexShader='varying vec3 waterPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nwaterPoint=(modelMatrix*vec4(position,1.)).xyz;')
+    shader.fragmentShader='uniform vec3 trackWeather; uniform float trackDetail,waterTime; varying vec3 waterPoint;\n'+shader.fragmentShader
+    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      float daylight=trackWeather.x, night=trackWeather.y, wet=trackWeather.z;
+      vec3 eye=normalize(cameraPosition-waterPoint);
+      diffuseColor.rgb*=.66+.30*daylight-.44*night;
+      diffuseColor.rgb+=pow(1.-clamp(eye.y,0.,1.),4.)*mix(vec3(.12,.14,.17),vec3(.037,.054,.087),night);
+      if(trackDetail>1.){
+        vec2 point=waterPoint.xz;
+        float longWave=sin(dot(point,vec2(.27,.75))-waterTime*1.6);
+        float shortWave=sin(dot(point,vec2(-1.06,1.44))-waterTime*2.1);
+        vec3 normal=normalize(vec3(.06*longWave+.055*shortWave,1.,.11*longWave-.075*shortWave));
+        vec3 sun=normalize(vec3(.734,.16+.48*daylight,.672));
+        float sparkle=pow(max(0.,dot(reflect(-eye,normal),sun)),45.);
+        float alias=1.-smoothstep(.5,1.6,length(fwidth(point)));
+        diffuseColor.rgb+=vec3(.95,.59,.30)*sparkle*(.22+.46*alias)*(1.-night)*(1.-wet);
+      }
+    `)
+  }
   const bridge=batch(true),cables=batch(true)
   bridge.box(-108,10,-140,16,1.77,880,steel)
   for(let z=-555;z<290;z+=41)bridge.box(-108,5,z,5,10,3,0x86676e)

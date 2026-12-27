@@ -46,7 +46,6 @@ section{display:grid;grid-template-rows:minmax(0,3fr) auto minmax(0,1fr) minmax(
 #drs.open{display:flex;align-items:center;justify-content:center;gap:.4em}
 #wheel{position:relative;background:repeating-linear-gradient(90deg,#fff2 0 .3vmin,transparent .3vmin 10%) center bottom/100% 3vmin no-repeat,#0a1019;letter-spacing:.07em;font-size:.8em}
 #needle{position:absolute;left:46.5%;bottom:0;width:7%;height:29%;background:#ff7e43;box-shadow:0 0 3vmin #ff7a4b77;border-radius:2px}
-#tick{position:absolute;opacity:.001;pointer-events:none;width:1px}
 #flip{display:none}
 @media(orientation:portrait){
  #rig{width:100vh;height:100vw;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(90deg);padding:2.5vmin max(4vmin,env(safe-area-inset-top),env(safe-area-inset-bottom))}
@@ -67,5 +66,6 @@ section{display:grid;grid-template-rows:minmax(0,3fr) auto minmax(0,1fr) minmax(
 #options input[type=checkbox]{width:6vmin}
 #options button{padding:3vmin}
 #delay{color:#7df5e9}
+#hapticStatus:not(:empty){display:block;margin:-2vmin 0 2vmin;color:#bdcbe0}
 #wheel{display:flex;align-items:center;justify-content:center;gap:2vmin;padding-bottom:1.2vmin}
 #rim{width:7.4vmin;height:7.4vmin;color:#dee6f9;transition:transform 55ms linear}

@@ -251,7 +251,7 @@ function kites(scene){
   }
 }
 
-export function mumbai(scene,clusters,random){
+export function mumbai(scene,clusters,random,lighting){
   // Each prefab shares geometry across the lap. The culler packs only nearby cells.
   const prototypes=new Map(),signs=[]
   function put(name,create,p,y,rot,range,sx=1,sy=sx,sz=sx){
@@ -317,7 +317,7 @@ export function mumbai(scene,clusters,random){
     poses.forEach((pose,i)=>mesh.setMatrixAt(i,pose))
     clusters.add(mesh,range)
   }
-  waterfront(scene)
+  waterfront(scene,lighting)
   const train=localLine(scene),fly=kites(scene)
   return now=>{train(now);fly(now)}
 }

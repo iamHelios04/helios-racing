@@ -217,7 +217,9 @@ Choose **one** of the following methods. Both give you a steering wheel, pedals 
 
 ![Controller settings for sensitivity, deadzone, pedal swap and haptic testing](docs/wheel-settings.jpg)
 
-Tap the **gear icon**. Start at **100% sensitivity** and a **2° deadzone**. Increase the deadzone if the car wanders when held level. Lower sensitivity if small tilts turn too sharply. **Swap pedals** changes sides. Vibration and wake lock depend on device support.
+Tap the **gear icon**. Start at **100% sensitivity** and a **2° deadzone**. Increase the deadzone if the car wanders when held level. Lower sensitivity if small tilts turn too sharply. **Swap pedals** changes sides.
+
+**Race vibration** builds as the engine approaches redline under throttle, pauses briefly during a gear change, and uses separate pulses for kerbs and impacts. Try **Test haptic** on the wheel. Vibration requires browser and device support. iPhone Safari can steer and operate the pedals without these vibrations.
 
 The orange pointer shows phone input. The wheel icon follows the car. The dashboard shows speed, gear, RPM, shift lights, battery and tyre wear. It clears after 1.5 seconds without telemetry. The phone screenshots show the browser layouts connected to a local test race.
 

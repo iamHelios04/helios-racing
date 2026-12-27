@@ -4,7 +4,7 @@ import {track,at} from './track.js'
 import {clamp} from './car.js'
 import {batch,texture} from './mesh.js'
 
-export function atmosphere(scene,sky,road,main){
+export function atmosphere(scene,sky,lighting,main){
   const animate=festival(scene)
   const hemisphere=scene.children.find(o=>o.isHemisphereLight)
   const sun=scene.children.find(o=>o.isDirectionalLight)
@@ -47,7 +47,7 @@ export function atmosphere(scene,sky,road,main){
   garage.position.set(bay.x,0,bay.z);garage.rotation.y=-bay.angle;scene.add(garage)
   const flame=new T.Mesh(new T.ConeGeometry(.075,.44,8).rotateX(Math.PI/2),new T.MeshBasicMaterial({color:0xffac49}))
   flame.position.set(0,.446,2.44);main.add(flame)
-  const twilight=new T.Color(0xb97c88),dark=new T.Color(0x292747),storm=new T.Color(0x616a80),day=new T.Color(0xbbcee5)
+  const twilight=new T.Color(0xb9a2a0),dark=new T.Color(0x252c41),storm=new T.Color(0x626e78),day=new T.Color(0xb8cadc)
   const tint=new T.Color()
   return (r,cam,level,now,menu)=>{
     animate(r,now,level,menu)
@@ -57,14 +57,17 @@ export function atmosphere(scene,sky,road,main){
     const light=!preset||preset==='Circuit'?track.light:preset
     const night=light==='Transition'?clamp((r.clock-38)/85,0,1):light==='Night'?1:0
     const daylight=light==='Day'?1:light==='Transition'?clamp(1-r.clock/38,0,1):0
-    sky.material.color.setRGB(1-night*.81,1-night*.74,1-night*.48)
-    if(daylight)sky.material.color.lerp(tint.setRGB(.85,1.75,2.3),daylight)
-    sky.material.color.lerp(tint.setRGB(.48,.64,.76),wet*.86)
+    sky.material.color.setRGB(1-night*.84,1-night*.79,1-night*.60)
+    if(daylight)sky.material.color.lerp(tint.setRGB(.83,1.08,1.29),daylight)
+    sky.material.color.lerp(tint.setRGB(.54,.67,.77),wet*.86)
     hemisphere.intensity=1.34+Number(daylight)*.46-night*.22
+    sun.color.setHex(0xffd3a3).lerp(tint.setHex(0xfff0d9),daylight).lerp(tint.setHex(0xc9dcff),Math.max(wet*.8,night))
     sun.intensity=2.34*(1-.63*night)*(1-.46*wet)
     scene.fog.color.copy(twilight).lerp(day,daylight).lerp(dark,night).lerp(storm,wet)
     scene.fog.far=440-wet*158
-    road.material[0].userData.wet.value=wet
+    lighting.weather.value.set(daylight,night,wet)
+    lighting.detail.value=level
+    lighting.time.value=now
     drops.visible=wet>.015
     if(drops.visible){
       const a=drops.geometry.attributes.position

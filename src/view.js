@@ -10,7 +10,7 @@ import {formula,copyRival,distantCar} from './model.js'
 import {particles,bloom} from './effects.js'
 import {drivingLine} from './line.js'
 import {finishBody,circuitDetails} from './finish.js'
-import {dash,sunlight} from './lighting.js'
+import {carShadow,dash,sunlight} from './lighting.js'
 import {ease} from './car.js'
 import {aim,shot} from './director.js'
 import {atmosphere} from './conditions.js'
@@ -28,20 +28,21 @@ export function menuCamera(cam,a,now){
 }
 export function buildScene(){
   const scene=new T.Scene()
-  scene.fog=new T.Fog(0xb97c88,82,440)
-  scene.add(new T.HemisphereLight(0xffefff,0x82718c,1.34))
-  for(const [color,power,pos] of [[0xffcf98,2.34,[4,3,4]],[0xcadcff,1.45,[-4,6,-3]]]){
+  scene.fog=new T.Fog(0xb9a2a0,82,440)
+  const lighting={weather:{value:new T.Vector3()},detail:{value:2},time:{value:0}}
+  scene.add(new T.HemisphereLight(0xe4edff,0x766660,1.34))
+  for(const [color,power,pos] of [[0xffd3a3,2.34,[.734,.16,.672]],[0xcadcff,.83,[-4,6,-3]]]){
     const lamp=new T.DirectionalLight(color,power)
     lamp.position.set(...pos);scene.add(lamp)
   }
-  const pavement=road(scene)
+  const pavement=road(scene,lighting)
   const clusters=clusteredInstances(scene)
   const sky=world(scene,clusters)
-  const city=mumbai(scene,clusters,randomizer())
+  const city=mumbai(scene,clusters,randomizer(),lighting)
   pits(scene)
   const rival=formula(colors[1])
   const models=[formula(colors[0],true),rival,...colors.slice(2).map(()=>copyRival(rival))]
-  models.forEach((m,i)=>finishBody(m,colors[i?1:0]))
+  models.forEach((m,i)=>finishBody(m,colors[i?1:0],lighting))
   const detail=circuitDetails(scene,clusters)
   const ghost=new T.Mesh(models[0].userData.body.geometry,new T.MeshBasicMaterial({
     color:0x75fff9,transparent:true,opacity:.26,depthWrite:false
@@ -52,17 +53,21 @@ export function buildScene(){
     ghost.add(m)
   }
   scene.add(...models,ghost)
-  const fx=particles(scene),conditions=atmosphere(scene,sky,pavement,models[0])
-  return {scene,sky,models,ghost,fx,city,detail,clusters,conditions}
+  const fx=particles(scene),conditions=atmosphere(scene,sky,lighting,models[0])
+  return {scene,sky,models,ghost,fx,city,detail,clusters,conditions,lighting}
 }
 export function view(canvas,renderer=new T.WebGLRenderer({canvas,alpha:false,antialias:false,powerPreference:'high-performance'})){
   const cam=new T.PerspectiveCamera(62,1,.055,680)
-  const {scene,sky,models,ghost,fx,city,detail,clusters,conditions}=buildScene()
+  const {scene,sky,models,ghost,fx,city,detail,clusters,conditions,lighting}=buildScene()
   const wheelDisplay=dash(models[0]),sun=sunlight(scene)
+  const shadowCar=carShadow(scene,models[0],lighting,renderer)
   const far=distantCar()
   const distant=new T.InstancedMesh(far.geometry,far.material,colors.length-1)
   distant.frustumCulled=false
+  distant.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  distant.instanceColor=new T.InstancedBufferAttribute(new Float32Array((colors.length-1)*3),3).setUsage(T.DynamicDrawUsage)
   const shade=new T.Color()
+  const farPaint=[]
   scene.add(distant)
   const post=bloom(renderer)
   const line=drivingLine(scene)
@@ -88,6 +93,7 @@ export function view(canvas,renderer=new T.WebGLRenderer({canvas,alpha:false,ant
     const assets=new Set()
     scene.traverse(o=>{
       if(o.isInstancedMesh)o.dispose()
+      if(o.isLight)o.shadow?.dispose()
       if(o.geometry)assets.add(o.geometry)
       if(o.material)for(const m of [o.material].flat()){
         assets.add(m);if(m.map)assets.add(m.map)
@@ -104,7 +110,9 @@ export function view(canvas,renderer=new T.WebGLRenderer({canvas,alpha:false,ant
       const floor=level===1?.78:.82
       const next=fps<53?Math.max(floor,scale-(fps<45?.1:.06)):
         headroom>=3?Math.min(1,scale+.04):scale
-      if(next!==scale){headroom=0;scale=next;resize()}
+      if(next===scale)return false
+      headroom=0;scale=next;resize()
+      return true
     },
     draw(r,menu,cockpit,dt,now,guide,obscured=false){
     if(menu&&wasMenu&&now-lastDraw<(obscured?.25:1/31))return
@@ -116,7 +124,7 @@ export function view(canvas,renderer=new T.WebGLRenderer({canvas,alpha:false,ant
     model.userData.repaint(dress.paint??colors[p.id])
     model.userData.helmet(dress.helmet??r.options?.helmet??0xffce31)
     model.userData.number(dress.number??7)
-    let slot=0,farCount=0
+    let slot=0,farCount=0,paintChanged=false
     city(menu?now:r.clock)
     const a=put(model,menu?-39:p.s,menu?0:p.d,menu?0:p.yaw)
     for(let i=1;i<models.length;i++){
@@ -131,7 +139,13 @@ export function view(canvas,renderer=new T.WebGLRenderer({canvas,alpha:false,ant
           if(distance2<260**2){
             m.updateMatrix()
             distant.setMatrixAt(farCount,m.matrix)
-            distant.setColorAt(farCount++,shade.set(c.paint??colors[c.id]))
+            const paint=c.paint??colors[c.id]
+            if(paint!==farPaint[farCount]){
+              farPaint[farCount]=paint
+              distant.setColorAt(farCount,shade.set(paint))
+              paintChanged=true
+            }
+            farCount++
           }
           continue
         }
@@ -144,8 +158,10 @@ export function view(canvas,renderer=new T.WebGLRenderer({canvas,alpha:false,ant
     distant.visible=farCount>0
     distant.count=farCount
     if(farCount){
+      distant.instanceMatrix.clearUpdateRanges()
+      distant.instanceMatrix.addUpdateRange(0,farCount*16)
       distant.instanceMatrix.needsUpdate=true
-      distant.instanceColor.needsUpdate=true
+      if(paintChanged)distant.instanceColor.needsUpdate=true
     }
     const g=r.ghost
     ghost.visible=!menu&&!!g
@@ -190,6 +206,7 @@ export function view(canvas,renderer=new T.WebGLRenderer({canvas,alpha:false,ant
     }
     wheelDisplay(p,(mode===1||mode===4)&&!menu)
     const bright=conditions(r,cam,level,now,menu)
+    shadowCar(level,bright)
     clusters.update(cam,level)
     sun(cam,bright?level:1)
     line(p,guide&&!menu&&mode<5&&!p.boxing)

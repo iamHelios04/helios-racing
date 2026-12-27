@@ -1,6 +1,35 @@
 import * as T from 'three'
 import {texture,plane,batch} from './mesh.js'
 
+// A small moving shadow map follows the player's car. Other cars and the
+// world use their existing contact shadows, so the city stays out of this pass.
+export function carShadow(scene,car,lighting,renderer){
+  const light=scene.children.find(object=>object.isDirectionalLight)
+  const shadow=light.shadow
+  shadow.mapSize.set(512,512)
+  Object.assign(shadow.camera,{left:-5.75,right:5.75,bottom:-4.75,top:4.75,near:.4,far:28})
+  shadow.camera.updateProjectionMatrix()
+  shadow.bias=-.00025;shadow.normalBias=.018;shadow.radius=2
+  if(renderer.shadowMap)renderer.shadowMap.type=T.PCFShadowMap
+  car.userData.body.castShadow=true
+  for(const wheel of car.userData.wheels)wheel.children[0].castShadow=true
+  const ground=new T.Mesh(new T.PlaneGeometry(25,25).rotateX(-Math.PI/2),
+    new T.ShadowMaterial({opacity:.36,depthWrite:false}))
+  ground.receiveShadow=true
+  ground.name='Car sun shadow'
+  scene.add(light.target,ground)
+  const direction=new T.Vector3()
+  return (level,bright)=>{
+    const enabled=level===3&&bright
+    if(renderer.shadowMap)renderer.shadowMap.enabled=enabled
+    light.castShadow=ground.visible=enabled
+    direction.set(.734,.16+lighting.weather.value.x*.48,.672).normalize()
+    light.target.position.copy(car.position)
+    light.position.copy(car.position).addScaledVector(direction,12)
+    if(enabled)ground.position.set(car.position.x,.031,car.position.z)
+  }
+}
+
 // Lit wheel display for the driver view. Redraw its small texture only at a
 // change in the live readings.
 export function dash(parent){
@@ -72,14 +101,14 @@ export function sunlight(scene){
     c.fillStyle=g;c.fillRect(0,0,256,256)
   })
   const sun=new T.Sprite(new T.SpriteMaterial({map:halo,fog:false,depthWrite:false,transparent:true,blending:T.AdditiveBlending}))
-  sun.scale.set(190,190,1)
+  sun.scale.set(118,118,1)
   scene.add(sun)
   const direction=new T.Vector3(.734,.099,.672).normalize(),v=new T.Vector3()
   return (cam,level)=>{
     const dot=cam.getWorldDirection(v).dot(direction)
     sun.visible=level>1&&dot>.46
     if(!sun.visible)return
-    sun.material.opacity=.54*Math.min(1,(dot-.46)*2)
+    sun.material.opacity=.40*Math.min(1,(dot-.46)*2)
     sun.position.copy(cam.position).addScaledVector(direction,421)
   }
 }

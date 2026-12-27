@@ -261,8 +261,7 @@ function frame(now){
     if(elapsedFrame>0&&elapsedFrame<.35){elapsed+=elapsedFrame;count++}
     if(elapsed>=2){
       fps=Math.round(count/elapsed)
-      if(fps<40&&quality>1)setQuality(quality-1,true)
-      else display.adapt(fps)
+      if(!display.adapt(fps)&&fps<40&&quality>1)setQuality(quality-1,true)
       elapsed=count=0
     }
     if(now-lastUI>32){

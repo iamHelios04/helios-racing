@@ -15,7 +15,7 @@ const send=link('pad',(up,code,transport)=>{
   $('status').style.color=up?'#57ffca':'#ff674d'
 },update)
 function tick(){
-  try {if(!navigator.vibrate?.(15))$('tick').click()}catch{}
+  update.tap()
 }
 let angle,zero,manual,target=0,flipped=false
 const portrait=()=>window.innerHeight>window.innerWidth

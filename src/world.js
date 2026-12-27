@@ -9,21 +9,28 @@ export function randomizer(){
 function skyline(c,w,h){
   const rand=randomizer(),mid=h/2
   const gradient=c.createLinearGradient(0,0,0,mid)
-  for(const [t,color] of [[0,'#151744'],[.49,'#4f3e80'],[.716,'#ae5b91'],[.84,'#fa7670'],[.94,'#ffb372'],[1,'#ffd69b']])gradient.addColorStop(t,color)
+  for(const [t,color] of [[0,'#273a55'],[.40,'#486080'],[.70,'#808694'],[.84,'#c0a39b'],[.95,'#e6bb94'],[1,'#e7c5a4']])gradient.addColorStop(t,color)
   c.fillStyle=gradient;c.fillRect(0,0,w,h)
   const sun=w*.132,sy=mid-65
-  const glow=c.createRadialGradient(sun,sy,28,sun,sy,365)
-  glow.addColorStop(0,'#fffbbdee');glow.addColorStop(.27,'#ffb33780');glow.addColorStop(1,'#ff8c3300')
+  const glow=c.createRadialGradient(sun,sy,11,sun,sy,293)
+  glow.addColorStop(0,'#fff7dd');glow.addColorStop(.27,'#ffd29b70');glow.addColorStop(1,'#ffb37200')
   c.fillStyle=glow;c.fillRect(0,0,w,h)
-  c.fillStyle='#fffbd7';c.beginPath();c.arc(sun,sy,43,0,7);c.fill()
-  for(let i=0;i<200;i++){
-    const x=rand()*w,y=mid-32-rand()*240,l=rand()*170+20
-    c.fillStyle=rand()>.5?'#ffe4ca27':'#64326330'
-    c.beginPath();c.moveTo(x,y);c.lineTo(x+l*.68,y-rand()*5)
-    c.lineTo(x+l,y);c.lineTo(x+l*.3,y+rand()*3);c.fill()
+  c.fillStyle='#fff8e4';c.beginPath();c.arc(sun,sy,12,0,7);c.fill()
+  for(let band=0;band<6;band++){
+    const height=mid-52-band*34
+    for(let i=0;i<32;i++){
+      const x=rand()*w,y=height+(rand()-.5)*35,l=40+rand()*187
+      const warm=Math.abs(x-sun)<565
+      c.save();c.translate(x,y);c.scale(l,2+rand()*6)
+      const cloud=c.createRadialGradient(0,0,0,0,0,1)
+      cloud.addColorStop(0,warm?'#f7ceb832':'#c7ccda23')
+      cloud.addColorStop(.5,warm?'#e3b4a822':'#bfc4d014')
+      cloud.addColorStop(1,'#bfc4d000')
+      c.fillStyle=cloud;c.fillRect(-1,-1,2,2);c.restore()
+    }
   }
   for(let j=0;j<3;j++){
-    c.fillStyle=['#bc6579','#925270','#603e62'][j]
+    c.fillStyle=['#a58f91','#877d86','#686570'][j]
     c.beginPath();c.moveTo(0,h)
     for(let x=0;x<=w;x+=4){
       const a=x/w*Math.PI*2
@@ -34,7 +41,7 @@ function skyline(c,w,h){
   }
   for(let i=0;i<490;i++){
     const x=rand()*w,bw=5+rand()*16,top=mid-(rand()**2*64+9)*(Math.abs(x-sun)<73?.36:1)
-    c.fillStyle=rand()>.5?'#492f53':'#443152'
+    c.fillStyle=rand()>.5?'#57535f':'#514f5b'
     c.fillRect(x,top,bw,100)
     if(i%6===0){
       c.fillRect(x+3,top-12,1,14)
@@ -44,7 +51,7 @@ function skyline(c,w,h){
       if(rand()>.64){c.fillStyle=rand()>.4?'#ffb680':'#97b5e6';c.fillRect(col,row,1.5,1)}
     }
   }
-  c.fillStyle='#452f52';c.fillRect(0,mid,w,mid)
+  c.fillStyle='#524f58';c.fillRect(0,mid,w,mid)
 }
 function board(c,w,h){
   c.fillStyle='#151428';c.fillRect(0,0,w,h)
@@ -67,10 +74,11 @@ function crowd(c,w,h){
   }
 }
 export function world(scene,clusters){
+  const skyMap=texture(2048,512,c=>{c.scale(.5,.5);skyline(c,4096,1024)})
   const sky=new T.Mesh(new T.CylinderGeometry(430,430,675,128,1,true),
-    new T.MeshBasicMaterial({map:texture(4096,1024,skyline),side:T.BackSide,fog:false,depthWrite:false}))
+    new T.MeshBasicMaterial({map:skyMap,side:T.BackSide,fog:false,depthWrite:false}))
   sky.renderOrder=9;scene.add(sky)
-  const land=new T.Mesh(new T.PlaneGeometry(2000,2000),new T.MeshBasicMaterial({color:0x554653}))
+  const land=new T.Mesh(new T.PlaneGeometry(2000,2000),new T.MeshBasicMaterial({color:0x575151}))
   land.rotation.x=-Math.PI/2;land.position.y=-.045;scene.add(land)
   const solids=batch(),glow=batch()
   const sign=texture(1024,192,board),people=texture(1024,192,crowd)
