@@ -1,12 +1,13 @@
 import {zone} from './track.js'
 import {link} from './link.js'
 import {controlTimeout} from './motion.js'
-export function inputs(action,key,mode=()=> 'phone'){
+export function inputs(action,key,mode=()=> 'phone',desktopControls=()=>true){
   const keys=new Set()
   const taps=new Set()
   let pad={},last=0,lastSource,buttons=0,x=0
   const send=link('race',ok=>{if(!ok){pad={};taps.clear()}},data=>{
     if(!data.online||data.source!==pad.source||mode()!==data.source)taps.clear()
+    const start=mode()===data.source&&data.online&&data.start&&!pad.start
     if(data.online){
       last=performance.now()
       lastSource=data.source
@@ -14,9 +15,9 @@ export function inputs(action,key,mode=()=> 'phone'){
       if(mode()===data.source)for(const id of ['up','down','pit']){
         if(data[id]&&!pad[id])taps.add(id)
       }
-      if(mode()===data.source&&data.start&&!pad.start)action('Enter',true)
     }
     pad=data
+    if(start)action('Enter',true)
   },key)
   window.onkeydown=e=>{
     if(e.target.closest?.('dialog'))return
@@ -41,10 +42,10 @@ export function inputs(action,key,mode=()=> 'phone'){
   }
   window.onpointerdown=window.onpointermove=mouse
   window.onpointerup=e=>buttons=e.buttons
-  const down=(a,b)=>keys.has(a)||keys.has(b)
+  const connected=(source,age)=>pad.online&&age<controlTimeout(source)&&source===pad.source
   const read=()=>{
     const source=mode(),age=performance.now()-last
-    let remote=pad.online&&age<controlTimeout(source)&&source===pad.source?pad:{}
+    let remote=connected(source,age)?pad:{}
     if(remote.online&&taps.size){
       remote={...remote}
       for(const id of taps)remote[id]=true
@@ -52,13 +53,16 @@ export function inputs(action,key,mode=()=> 'phone'){
     taps.clear()
     // Ignore momentary dropouts in the HUD, but never extend held pedals.
     const signalLost=source===lastSource&&age>=1000
+    const desktop=desktopControls(),mouseButtons=desktop?buttons:0
+    const down=(a,b)=>desktop&&(keys.has(a)||keys.has(b))
     const steer=Number(down('KeyD','ArrowRight'))-Number(down('KeyA','ArrowLeft'))
-    return {online:!!remote.online,signalLost,steer:steer||(buttons?x:remote.steer||0),
-      gas:!!(buttons&1||down('KeyW','ArrowUp')||remote.gas),brake:!!(buttons&2||down('KeyS','ArrowDown')||remote.brake),
-      ers:!!(keys.has('KeyE')||remote.ers),pit:!!(keys.has('KeyB')||remote.pit),
-      up:!!(keys.has('KeyK')||remote.up),down:!!(keys.has('KeyJ')||remote.down),rear:!!(keys.has('KeyX')||remote.rear),
-      drs:!!(buttons&4||down('Space','ShiftLeft')||remote.drs)}
+    return {online:!!remote.online,signalLost,steer:steer||(mouseButtons?x:remote.steer||0),
+      gas:!!(mouseButtons&1||down('KeyW','ArrowUp')||remote.gas),brake:!!(mouseButtons&2||down('KeyS','ArrowDown')||remote.brake),
+      ers:!!(down('KeyE')||remote.ers),pit:!!(down('KeyB')||remote.pit),
+      up:!!(down('KeyK')||remote.up),down:!!(down('KeyJ')||remote.down),rear:!!(keys.has('KeyX')||remote.rear),
+      drs:!!(mouseButtons&4||down('Space','ShiftLeft')||remote.drs)}
   }
+  read.connected=()=>!!connected(mode(),performance.now()-last)
   read.telemetry=p=>send({dash:{v:Math.round(p.v*3.6),gear:p.gear,rpm:Math.round(p.rpm),
     steer:Math.round(p.steer*100)/100,drs:!!p.drs,boost:!!p.boost,zone:p.wet<.48&&zone(p.s),wear:Math.round(p.wear*100),battery:Math.round(p.battery*100),box:!!(p.callPit||p.boxing),
     hit:p.hit>0,kerb:p.kerb,echo:pad.echo}})

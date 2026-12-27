@@ -12,11 +12,12 @@ Race an eight-speed open-wheel car through Gully Market, along the Mumbai waterf
 
 | Version | How to launch | Available controls and modes |
 | --- | --- | --- |
-| **Browser** | Open [Play now](https://iamhelios04.github.io/helios-racing/) on a desktop with WebGL 2 | Keyboard or mouse, all 14 solo events, AI demo and replays |
+| **GitHub Pages** | Open [Play now](https://iamhelios04.github.io/helios-racing/) on a desktop with WebGL 2 | Keyboard or mouse, all 14 solo events, AI demo and replays |
+| **Hosted server** | Open the public address from [online hosting](#online-hosting) | CoMote for solo driving, phone gyro or keyboard / mouse for online rooms |
 | **Offline** | Extract the project ZIP and double-click **Helios Racing.html** | Same solo features with no server or internet connection |
 | **Local server** | Follow [local installation](#local-installation) on one computer | All solo features, phone steering, CoMote, LAN races and spectators |
 
-The screenshot above shows the local version. **LAN Race** and the **Keys / Phone / CoMote** panel appear only when you run the server. Your phone acts as the wheel while your computer displays the race.
+The screenshot above shows the local version. Your phone acts as the wheel while your computer displays the race.
 
 ## Your first lap
 
@@ -135,9 +136,18 @@ Press **C** to cycle through Chase, Cockpit, Halo, Nose, Helmet, Trackside, Heli
 | ![A car approaching the gateway with the telemetry graph visible above the minimap](docs/graphs.jpg) | ![Trackside replay with a timeline, playback speed and camera controls](docs/replay.jpg) |
 | The graph tracks speed in green, acceleration and braking in orange, and cornering forces in purple. Compare two approaches to the same corner. | Review the last 20 seconds. Drag the timeline, use **Space** to pause or play, and click the speed control for 1×, ½× or ¼×. Press **V** or **Esc** to return. |
 
+## Online hosting
+
+On [Render](https://render.com/docs/web-services), create a **Web Service** from the GitHub branch containing the hosted-mode changes. Select **Node** and the **Free** instance type. Use `npm ci` as the build command and `npm run dev` as the start command. Set `NODE_VERSION` to `22` if the selected runtime is older than Node 22.12. Render provides the public URL and port automatically. On another Node host with an HTTPS reverse proxy, set `HELIOS_PUBLIC_URL` to your public HTTPS origin and forward HTTP and WebSocket upgrades to the app’s `PORT`.
+
+- **Solo.** Open the hosted URL on the racing computer. Scan the QR inside CoMote v3, start streaming and open WebView. When the game shows **COMOTE LINKED**, start your event. **Watch AI** is available before pairing. Taking over requires CoMote.
+- **Room Race.** Open **Room Race → Create Room** and share the displayed five-character code. Friends open the same hosted URL, enter the code and press **Join**. Each player chooses **Keyboard / mouse** or **Phone gyro · Safari**. Phone players scan their own controller QR and enable motion. Once the players are ready, the host starts the race.
+
+Render’s free service [sleeps after 15 minutes without incoming traffic](https://render.com/docs/free). Let the game load before scanning a QR. Active rooms live in server memory and expire if the service restarts.
+
 ## Local installation
 
-Use this version for phone controls or multiplayer. Only the host needs the project files. Other racers open the host’s address in a browser.
+Use this version for phone controls or multiplayer on your own network. Only the host needs the project files. Other racers open the host’s address in a browser.
 
 ### 1. Get the game
 

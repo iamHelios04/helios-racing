@@ -4,10 +4,10 @@ import {inputs} from '../src/input.js'
 
 for(const source of ['phone','comote']){
   test(source+' releases stale controls, keeps local input and recovers without a pause command',t=>{
-    let now=5000,socket,mode=source
+    let now=5000,socket,mode=source,desktop=true
     const actions=[]
     const globals={
-      window:{},location:{protocol:'https:',host:'localhost:5173'},
+      window:{},innerWidth:1000,location:{protocol:'https:',host:'localhost:5173'},
       performance:{now:()=>now},setInterval:()=>0,
       WebSocket:class {
         constructor(){socket=this}
@@ -19,7 +19,7 @@ for(const source of ['phone','comote']){
       Object.defineProperty(globalThis,key,{value,configurable:true})
       t.after(()=>{if(old)Object.defineProperty(globalThis,key,old);else delete globalThis[key]})
     }
-    const read=inputs(code=>actions.push(code),'a'.repeat(24),()=>mode)
+    const read=inputs(code=>actions.push(code),'a'.repeat(24),()=>mode,()=>desktop)
     socket.onopen()
     const send=frame=>socket.onmessage({data:JSON.stringify(frame)})
     const live=state=>send({online:true,source,...state})
@@ -56,5 +56,18 @@ for(const source of ['phone','comote']){
     assert.equal(read().signalLost,false)
     assert.equal(read().steer,.3)
     assert.deepEqual(actions,[])
+    if(source==='comote'){
+      desktop=false
+      send({online:false})
+      window.onkeydown({code:'KeyW',target:{},repeat:true})
+      window.onpointerdown({target:{id:'view'},buttons:1,clientX:500})
+      assert.equal(read().gas,false)
+      live({gas:true,start:true})
+      assert.ok(read.connected()&&read().gas)
+      assert.deepEqual(actions,['Enter'])
+      send({online:false})
+      desktop=true
+      assert.equal(read().gas,true)
+    }
   })
 }

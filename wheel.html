@@ -46,7 +46,7 @@ function publish(){
 function connectDash(){
  const key=location.hash.slice(1)||location.pathname.split('/')[2]
  if(!/^[a-f0-9]{24}$/.test(key)){el('status').textContent='SCAN NEW QR';return}
- const ws=panel=new WebSocket('ws://'+location.host+'/display/'+key)
+ const ws=panel=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/display/'+key)
  lastAck=performance.now()
  ws.onopen=()=>{
    lastAck=performance.now()

@@ -86,7 +86,7 @@ export class SharedRace extends Race{
     })
   }
 }
-export function createLAN(key,read,mode,onState,notify,profile=()=>({})){
+export function createLAN(key,read,mode,onState,notify,profile=()=>({}),hosted=false){
   let current=null,socket,busy=false,last=0,attempt=0,polling=false,lastSync=0
   let roster='',syncTimer
   let opened=0,ack=0,transport='HTTPS',lastNotice=0
@@ -108,7 +108,7 @@ export function createLAN(key,read,mode,onState,notify,profile=()=>({})){
     $('grid').hidden=!current
     $('lobbyError').textContent=''
     $('back').textContent=current?'Leave room':'Back'
-    $('panelTitle').textContent=current?'Starting grid':'LAN race'
+    $('panelTitle').textContent=current?'Starting grid':hosted?'Room race':'LAN race'
     $('wheelChoice').value=mode()
     if(!current){
       const p=profile()

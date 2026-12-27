@@ -15,6 +15,15 @@ import {fireworks} from './celebrate.js'
 
 let last=0,bank=0,count=0,elapsed=0,lastUI=0
 let phase='menu',camera=0,guide=true,quality=get('quality',2),fps=60
+const hosted=document.body.dataset.hosted==='true'
+let roomActive=false
+const inRoom=()=>roomActive||$('lobby').open
+if(hosted){
+  $('lan').firstChild.textContent='ROOM RACE '
+  $('roomNetwork').textContent='MULTIPLAYER　/　ONLINE ROOMS'
+  $('driveHint').textContent='CoMote · Solo steering and pedals'
+  $('drsHint').hidden=true
+}
 if(![1,2,3].includes(quality))quality=2
 const qualityNames=['','Low','Balanced','High']
 $('qualityName').textContent=qualityNames[quality]
@@ -48,9 +57,10 @@ function menu(){
 }
 menu()
 const dress=garage(menu)
-const key=driverKey(),pair=pairing(key)
-const read=inputs(action,key,pair.mode)
+const key=driverKey(),pair=pairing(key,hosted,inRoom)
+const read=inputs(action,key,pair.mode,()=>!hosted||inRoom())
 const lan=location.protocol==='file:'?null:createLAN(key,read,pair.mode,(state,entering)=>{
+  roomActive=!!state
   if(!state||state.phase==='lobby'){
     if(state?.settings)loadTrack(state.settings.track)
     if(!state){if(phase==='menu')menu();camera=0}
@@ -69,7 +79,7 @@ const lan=location.protocol==='file:'?null:createLAN(key,read,pair.mode,(state,e
     replay.clear()
   }else race.receive(state)
   if(phase!==race.phase)change(race.phase)
-},toast,()=>({...profile,track:setup().track}))
+},toast,()=>({...profile,track:setup().track}),hosted)
 function playing(){return phase==='race'||phase==='lights'}
 function change(value){
   if(value==='lights'||phase==='pause'||phase==='replay'){count=elapsed=bank=0}
@@ -79,13 +89,19 @@ function change(value){
   $('replayBar').hidden=phase!=='replay'
   $('replayButton').hidden=replay.count<2||!!lan?.state
   if(race.demo)pilotLabel()
-  if(value==='pause'||value==='results'&&!lan?.state)overlay(race,value==='pause')
+  if(value==='pause'||value==='results'&&!lan?.state)overlay(race,value==='pause',hosted)
   if(!playing()){$('rush').style.opacity=0;sound.update(null);window.speechSynthesis?.cancel()}
   celebrate(value==='results'&&!lan?.state&&race.place===1&&!race.p.dnf&&profile.motion)
   if(value!=='menu')menuMusic(false)
 }
 function pilotLabel(){
   $('pilot').textContent=race.auto?'AI DRIVING　 /　 T  TAKE OVER':'YOU DRIVE　 /　 T  AUTO'
+}
+function soloReady(){
+  if(!hosted||read.connected())return true
+  toast('LINK COMOTE TO DRIVE SOLO')
+  if(phase==='menu'&&!$('pairLarge').open)$('pairLarge').showModal()
+  return false
 }
 function start(demo=false,restart=false){
   let o=setup()
@@ -95,6 +111,7 @@ function start(demo=false,restart=false){
     if(race.options.stage==='Practice')o={...profile,stage:'Qualifying'}
     if(race.options.stage==='Qualifying')o={...profile,stage:'Race',position:race.place}
   }
+  if(!demo&&o.mode!=='AI Showcase'&&!soloReady())return
   if(o.mode==='Championship'&&!restart&&get('mumbai-season',{}).round===rounds)put('mumbai-season',{round:0,scores:{}})
   loadTrack(o.track)
   race=new Race(undefined,demo,o)
@@ -155,6 +172,7 @@ function action(key,remote=false){
   if(key==='KeyT'&&!lan?.state){
     if(phase==='menu')start(true)
     else if(playing()&&race.demo){
+      if(race.auto&&!soloReady())return
       race.auto=!race.auto;race.pilotInput=null;race.p.name=race.auto?'HELIOS AI':'YOU'
       if(!race.auto)camera=0
       pilotLabel()
@@ -261,8 +279,9 @@ function frame(now){
       elapsed=count=0
     }
     if(now-lastUI>32){
-      const signal=input.signalLost&&!race.auto&&!race.spectator?'CONTROLLER OFFLINE · WASD　　':''
-      hud(race,signal+fps+' FPS　/　Q'+quality+(race.lan?'　　LAN '+race.code+'　'+lan.status+'　 ESC EXIT':'　　P  PAUSE　 V  REPLAY'))
+      const signal=input.signalLost&&!race.auto&&!race.spectator?
+        hosted&&!race.lan?'COMOTE OFFLINE · RECONNECT　　':'CONTROLLER OFFLINE · WASD　　':''
+      hud(race,signal+fps+' FPS　/　Q'+quality+(race.lan?'　　'+(hosted?'ROOM ':'LAN ')+race.code+'　'+lan.status+'　 ESC EXIT':'　　P  PAUSE　 V  REPLAY'))
       $('rush').style.opacity=profile.motion?Math.max(0,(race.p.v-68)*.008):0
       lastUI=now
     }

@@ -2,9 +2,11 @@ import {WebSocketServer} from 'ws'
 import {rooms,controls,validKey} from './rooms.mjs'
 import {controlTimeout} from './src/motion.js'
 
-export function relay(server){
-  const wss=new WebSocketServer({server,path:'/drive',maxPayload:2048,
-    verifyClient:({origin,req})=>origin==='https://'+req.headers.host})
+export function relay(server,publicOrigin){
+  const expectedOrigin=req=>publicOrigin||'https://'+req.headers.host
+  const transport=publicOrigin?{noServer:true}:{server}
+  const wss=new WebSocketServer({...transport,path:'/drive',maxPayload:2048,
+    verifyClient:({origin,req})=>origin===expectedOrigin(req)})
   wss.on('error',error=>console.error('Controller relay',error.message))
   const lanes=new Map(),races=rooms()
   function lane(key){
@@ -145,7 +147,7 @@ export function relay(server){
     const lan=url.pathname==='/lan'
     const json=data=>res.writeHead(200,{'content-type':'application/json'}).end(JSON.stringify(data))
     if(!lan&&req.method==='GET')return json(state(lane(key)))
-    if(req.method!=='POST'||req.headers.origin!=='https://'+req.headers.host)return res.writeHead(403).end()
+    if(req.method!=='POST'||req.headers.origin!==expectedOrigin(req))return res.writeHead(403).end()
     let raw=''
     req.on('data',chunk=>{raw+=chunk;if(raw.length>2048)req.destroy()})
     req.on('end',()=>{

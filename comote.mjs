@@ -4,9 +4,10 @@ import {readFileSync} from 'node:fs'
 
 
 
-export function settings(host,port,key,dash=false){
-  const endpoint='ws://'+host+':'+port+'/wheel/'+key
-  const web='http://'+host+':'+port+'/wheel'+(dash?'/'+key:'')
+export function settings(host,port,key,dash=false,publicOrigin){
+  const base=publicOrigin||'http://'+host+':'+port
+  const endpoint=base.replace(/^http/,'ws')+'/wheel/'+key
+  const web=base+'/wheel'+(dash?'/'+key:'')
   return 'comote://settings?id=1&interval=16&ws-url='+endpoint+'&ws-enable=1&webview='+encodeURIComponent(web)
 }
 const pressed=x=>x===true||x===1||x==='1'
@@ -43,7 +44,7 @@ export function decoder(){
     return {...state}
   }
 }
-export function nativeServer(pads){
+export function nativeServer(pads,publicOrigin){
   const css=readFileSync(new URL('./src/wheel.css',import.meta.url),'utf8')
   const dash=readFileSync(new URL('./src/pad.js',import.meta.url),'utf8').replace('export function','function')
   const html=readFileSync(new URL('./wheel.html',import.meta.url),'utf8').replace('/*WHEEL_CSS*/',()=>css).replace('/*DASHBOARD*/',()=>dash)
@@ -51,7 +52,9 @@ export function nativeServer(pads){
     if(!/^\/wheel(?:\/[a-f0-9]{24})?$/.test(req.url))return res.writeHead(404).end()
     res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store','referrer-policy':'no-referrer'}).end(html)
   })
-  const sockets=new WebSocketServer({server,maxPayload:16384,verifyClient:({req})=>/^\/(wheel|display)\/[a-f0-9]{24}$/.test(req.url)})
+  const sockets=new WebSocketServer({server,maxPayload:16384,verifyClient:({origin,req})=>
+    /^\/(wheel|display)\/[a-f0-9]{24}$/.test(req.url)&&(!publicOrigin||
+      (req.url.startsWith('/display/')?origin===publicOrigin:!origin||origin===publicOrigin||origin===publicOrigin.replace(/^https/,'wss')))})
   sockets.on('error',()=>{})
   sockets.on('connection',(socket,req)=>{
     const key=req.url.split('/')[2]

@@ -1,22 +1,30 @@
 const $=id=>document.getElementById(id)
-export function pairing(key){
-  let mode='phone',pair,online=false
+export function pairing(key,hosted=false,inRoom=()=>false){
+  let selected=hosted?'keyboard':'phone',pair,online=false,shown
   if(location.protocol==='file:'){
     $('pair').hidden=$('lan').hidden=true
     return {mode:()=> 'keyboard',update(){}}
   }
-  try{if(['phone','keyboard','comote'].includes(sessionStorage.apexMode))mode=sessionStorage.apexMode}catch{}
+  const choices=hosted?['keyboard','phone']:['phone','keyboard','comote']
+  const preference=hosted?'heliosRoomControls':'apexMode'
+  try{if(choices.includes(sessionStorage[preference]))selected=sessionStorage[preference]}catch{}
+  const mode=()=>hosted&&!inRoom()?'comote':selected
+  if(hosted){
+    $('modeTabs').hidden=true
+    $('wheelChoice').querySelector('[value="comote"]').remove()
+  }
   function refresh(){
-    const native=mode==='comote',keys=mode==='keyboard'
+    const modeName=shown=mode()
+    const native=modeName==='comote',keys=modeName==='keyboard'
     const title=native?'CoMote':keys?'Keyboard':'Phone gyro'
     const tip=keys?'WASD or arrows. Hold Space for DRS.':native?
       'Scan with CoMote v3. Start streaming and open WebView. Turn sideways, flip if needed, then recenter.':
       'Scan with Camera. Open in Safari, enable motion and recenter.'
     const ready=online||keys
-    $('wheelChoice').value=mode
-    document.querySelectorAll('[data-mode]').forEach(e=>e.classList.toggle('selected',e.dataset.mode===mode))
+    $('wheelChoice').value=selected
+    document.querySelectorAll('[data-mode]').forEach(e=>e.classList.toggle('selected',e.dataset.mode===modeName))
     $('connection').classList.toggle('on',online)
-    $('device').textContent=online?title.toUpperCase()+' LINKED':'KEYBOARD'
+    $('device').textContent=online?title.toUpperCase()+' LINKED':hosted&&!keys?title.toUpperCase()+' REQUIRED':'KEYBOARD'
     $('pairTitle').textContent=title.toUpperCase()+(online?' LINKED':'')
     $('pairTip').textContent=online?'Connected. Test the pedals and tilt.':keys?tip:native?'Scan inside the CoMote app':'Scan for Safari steering'
     $('address').textContent=keys?'':native?'Enlarge QR  ↗':'Show pairing steps  ↗'
@@ -30,11 +38,12 @@ export function pairing(key){
     $('lanURL').textContent=pair.base
     const source=native?pair.nativeQR:pair.qr
     for(const id of ['qr','wheelQR','largeQR'])if(source&&$(id).src!==source)$(id).src=source
-    if(native&&!pair.nativeReady)$('pairTip').textContent=$('how').textContent='CoMote port unavailable. Use Phone or Keys.'
+    if(native&&!pair.nativeReady)$('pairTip').textContent=$('how').textContent=hosted?'CoMote unavailable. Reload to try again.':'CoMote port unavailable. Use Phone or Keys.'
   }
   function select(next){
-    mode=next;online=false
-    try{sessionStorage.apexMode=mode}catch{}
+    if(!choices.includes(next))return
+    selected=next;online=false
+    try{sessionStorage[preference]=selected}catch{}
     refresh()
   }
   for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>select(b.dataset.mode)
@@ -51,14 +60,14 @@ export function pairing(key){
       if(!r.ok)throw Error()
       pair=await r.json();refresh()
     }catch{
-      if(mode!=='keyboard')$('pairTip').textContent='Pairing unavailable. Retrying…'
+      if(mode()!=='keyboard')$('pairTip').textContent='Pairing unavailable. Retrying…'
       setTimeout(loadPair,3000)
     }finally{clearTimeout(timer)}
   }
   loadPair()
   let last=0
-  return {mode:()=>mode,update(input,now){
-    if(input.online!==online){online=input.online;refresh()}
+  return {mode,update(input,now){
+    if(input.online!==online||shown!==mode()){online=input.online;refresh()}
     if((online||$('lobby').open)&&now-last>40){
       last=now
       const pedals=[input.brake?'BRAKE':'',input.gas?'GAS':'',input.drs?'DRS':'',input.ers?'ERS':'',input.up?'↑':'',input.down?'↓':''].filter(Boolean).join(' ')

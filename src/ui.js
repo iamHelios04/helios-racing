@@ -112,13 +112,15 @@ function graph(p){
   }
   show('graphText','LONG '+(p.accG||0).toFixed(1)+' G　LAT '+(p.latG||0).toFixed(1)+' G　ENG '+Math.round(p.engineTemp||0)+'°　DMG '+Math.round((p.damage||0)*100)+'%')
 }
-export function overlay(r,pause){
+export function overlay(r,pause,hosted=false){
   $('again').disabled=false;$('home').textContent='Main menu　 ESC'
   show('eventTitle',track.name.toUpperCase()+'　 /　 '+r.options.mode.toUpperCase())
   show('title',pause?'PAUSED':r.flag==='RED'?'RED FLAG　 /　 DNF':r.p.dnf?'RETIRED':r.demo?'DEMO　 P'+r.place:'FINISH　 P'+r.place)
   show('again',pause?'RESUME　 P':r.demo?'REPLAY DEMO　 R':r.options.stage==='Practice'?'QUALIFY　 →':r.options.stage==='Qualifying'?'START GP　 →':r.options.mode==='Championship'?'NEXT ROUND　 →':'RACE AGAIN　 R')
   if(pause){
-    $('summary').innerHTML='WASD / Arrows　 Drive　 •　 Space　 DRS　 •　 E　 ERS boost<br>Mouse　 Hold left to accelerate, right to brake. Move sideways to steer.<br>J / K　 Downshift / Upshift　 •　 B　 Request or cancel pit stop<br>C　 Camera　 •　 X　 Look back　 •　 G　 Racing line　 •　 M　 Mute<br>H　 Telemetry　 •　 V　 Instant replay　 •　 1 / 2 / 3　 Quality<br>F　 Fullscreen　 •　 R　 Restart　 •　 Esc　 Main menu'
+    const driving=hosted?'CoMote　 Tilt or drag to steer. Use the wheel for pedals, gears, DRS, ERS and pit stops.':
+      'WASD / Arrows　 Drive　 •　 Space　 DRS　 •　 E　 ERS boost<br>Mouse　 Hold left to accelerate, right to brake. Move sideways to steer.<br>J / K　 Downshift / Upshift　 •　 B　 Request or cancel pit stop'
+    $('summary').innerHTML=driving+'<br>C　 Camera　 •　 X　 Look back　 •　 G　 Racing line　 •　 M　 Mute<br>H　 Telemetry　 •　 V　 Instant replay　 •　 1 / 2 / 3　 Quality<br>F　 Fullscreen　 •　 R　 Restart　 •　 Esc　 Main menu'
     return
   }
   archive(r)
