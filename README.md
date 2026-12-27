@@ -1,10 +1,10 @@
 # Helios Racing · Mumbai Street GP
 
-**[Play now](https://iamhelios04.github.io/helios-racing/)** · [Watch an AI race](https://iamhelios04.github.io/helios-racing/demo.html#demo) · [Download the project](https://github.com/iamHelios04/helios-racing/archive/refs/heads/main.zip)
+**[Play now](https://helios-racing.onrender.com/)** · [Watch an AI race](https://iamhelios04.github.io/helios-racing/demo.html#demo) · [Download the project](https://github.com/iamHelios04/helios-racing/archive/refs/heads/main.zip)
 
 Race an eight-speed open-wheel car through Gully Market, along the Mumbai waterfront and under a passing local train. Chase your ghost, take on the AI or host a race for up to eight drivers on the same Wi-Fi.
 
-[![Helios Racing's red number 07 car on the starting grid in front of Helios Chai Point. Open the playable game.](docs/menu.jpg)](https://iamhelios04.github.io/helios-racing/)
+[![Helios Racing's red number 07 car on the starting grid in front of Helios Chai Point. Open the playable game.](docs/menu.jpg)](https://helios-racing.onrender.com/)
 
 [First lap](#your-first-lap) · [Controls](#controls) · [Car setup](#car-and-race-setup) · [Events](#all-14-events) · [Installation](#local-installation) · [Phone](#phone-steering) · [Multiplayer](#lan-multiplayer) · [Troubleshooting](#troubleshooting) · [Development](#development)
 
@@ -12,7 +12,7 @@ Race an eight-speed open-wheel car through Gully Market, along the Mumbai waterf
 
 | Version | How to launch | Available controls and modes |
 | --- | --- | --- |
-| **Online game** | Open [Play now](https://iamhelios04.github.io/helios-racing/) on a desktop with WebGL 2 | Keyboard / mouse or Phone Gyro in solo events and online rooms |
+| **Online game** | Open [Play now](https://helios-racing.onrender.com/) on a desktop with WebGL 2 | Keyboard / mouse or Phone Gyro in solo events and online rooms |
 | **Keyboard demo** | Open the [keyboard demo](https://iamhelios04.github.io/helios-racing/demo.html) | Keyboard or mouse, all 14 solo events, AI demo and replays |
 | **Offline** | Extract the project ZIP and double-click **Helios Racing.html** | Same solo features with no server or internet connection |
 | **Local server** | Follow [local installation](#local-installation) on one computer | All solo features, phone steering, CoMote, LAN races and spectators |
@@ -138,9 +138,9 @@ Press **C** to cycle through Chase, Cockpit, Halo, Nose, Helmet, Trackside, Heli
 
 ## Online hosting
 
-The [GitHub Pages home page](https://iamhelios04.github.io/helios-racing/) displays a temporary preview of the online game. If the preview is offline, use the **Keyboard demo** link. After deploying a permanent server, share its HTTPS address or set the `iframe` URL in `docs/index.html` to that address.
+The [online game](https://helios-racing.onrender.com/) runs on Render in Singapore. The [GitHub Pages home page](https://iamhelios04.github.io/helios-racing/) embeds the same game and provides a separate keyboard demo.
 
-Use [Deploy on Render](https://render.com/deploy?repo=https://github.com/iamHelios04/helios-racing) to create the free Node.js Web Service defined in `render.yaml`. Render supplies the public HTTPS address and port. On another Node host with an HTTPS reverse proxy, set `HELIOS_PUBLIC_URL` to your public HTTPS origin and forward HTTP and WebSocket upgrades to the app’s `PORT`.
+To host your own copy, use [Deploy on Render](https://render.com/deploy?repo=https://github.com/iamHelios04/helios-racing) to create the free Node.js Web Service defined in `render.yaml`. Render supplies the public HTTPS address and port. On another Node host with an HTTPS reverse proxy, set `HELIOS_PUBLIC_URL` to your public HTTPS origin and forward HTTP and WebSocket upgrades to the app’s `PORT`.
 
 - **Solo.** Choose **Keys** to drive immediately. Choose **Phone Gyro** to display your controller QR. Scan it with your phone camera, open the wheel in the phone browser, tap **Enable motion**, and recenter. Start the race from the computer or the wheel.
 - **Room Race.** Open **Room Race → Create Room** and share the displayed five-character code. Friends open the same hosted URL, enter the code and press **Join**. Each player chooses **Keyboard / mouse** or **Phone Gyro**. Phone players scan their own controller QR and enable motion. Once the players are ready, the host starts the race.
@@ -248,7 +248,7 @@ Music pauses when racing or when the tab is hidden. The menu volume slider and *
 
 | Symptom | What to check |
 | --- | --- |
-| No phone QR or room button | Open the [online game](https://iamhelios04.github.io/helios-racing/) and select **Phone Gyro**, or follow [local installation](#local-installation) for LAN play. |
+| No phone QR or room button | Open the [online game](https://helios-racing.onrender.com/) and select **Phone Gyro**, or follow [local installation](#local-installation) for LAN play. |
 | Cannot connect to localhost | Start the launcher or run `npm run dev`. Wait for the verification message. Try IPv4 loopback on the host. Check `.apex/launch.log` if the Mac launcher failed. |
 | Port is busy | On macOS or Linux, try `PORT=5180 COMOTE_PORT=5181 npm run dev`. Use the new addresses printed in the terminal. |
 | QR will not load | Check that both devices use the same network. Guest Wi-Fi can block local devices. Try a private hotspot. Restart the server after changing networks and scan a new code. |
